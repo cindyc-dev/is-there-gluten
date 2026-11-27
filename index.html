@@ -7,128 +7,363 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, plain, a little cheeky — a helper you use in a supermarket aisle
+/* VOICE: friendly, plain, a little cheeky; a helper you use in a supermarket aisle, led by Kip the koala
    IDEA: a supermarket shelf sticker / price ticket that slaps a verdict on the packet
    PICTURE: the packet photo itself, with a crop box, and a big round verdict sticker
-   COLOUR and TYPE: white ground, label-yellow dominant band, ink black; verdict green / amber / red; Archivo 800 + Archivo
-   LAYOUT: one column tool: title, photo+crop, verdict sticker, findings, text, AI opinion; stacks naturally on a phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15140f);--ink:light-dark(#16150f,#f3f0e4);--mut:light-dark(#5d5a4c,#b4ae98);--line:light-dark(#e4e0cf,#34322a);
---card:light-dark(#faf8ef,#1e1d17);--yel:#f6c626;--yelink:#211a00;--ok:light-dark(#1d7f46,#4cc27e);--chk:light-dark(#b56b00,#f0a63a);--no:light-dark(#c62d22,#ff6b5e)}
+   COLOUR and TYPE: white ground, label-yellow dominant band, ink black; verdict green / amber / red; Archivo 800 + Archivo; large type and big buttons for easy reading
+   LAYOUT: step by step, one screen at a time (photo, frame, reading, answer), then a "how it works" strip with Kip, with a switch to show everything on one page */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15140f);--ink:light-dark(#16150f,#f3f0e4);--mut:light-dark(#55524a,#c0baa4);--line:light-dark(#d9d4c0,#3d3b31);
+--card:light-dark(#faf8ef,#1e1d17);--yel:#f6c626;--yelink:#211a00;--ok:light-dark(#1d7f46,#4cc27e);--chk:light-dark(#9a5a00,#f0a63a);--no:light-dark(#c62d22,#ff6b5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.top{background:var(--yel);color:var(--yelink);padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(18px,3vw,30px)}
-.top h1{margin:0;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;text-wrap:balance;letter-spacing:-.01em}
-.top p{margin:6px 0 0;font-size:clamp(17px,2.4vw,22px);font-weight:500}
-.top small{display:block;margin-top:10px;font-size:14px;opacity:.8}
-main{max-width:860px;margin:0 auto;padding:clamp(18px,3vw,36px) max(5vw,16px) 48px;display:grid;gap:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
-h2{font-size:20px;margin:0 0 10px;font-weight:800}
-.drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:14px;padding:28px 16px;cursor:pointer}
-.drop.over{border-color:var(--ink)}
-.drop b{font-size:19px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+.top{background:var(--yel);color:var(--yelink);padding:10px max(5vw,16px) 9px}
+.top h1{margin:0;font-weight:800;font-size:clamp(24px,5vw,34px);line-height:1.1;letter-spacing:-.01em}
+.top p{margin:1px 0 0;font-size:clamp(14px,2.4vw,17px);font-weight:500;line-height:1.3}
+.top small{display:block;margin-top:10px;font-size:16px;opacity:.85}
+.link{background:none;border:0;border-bottom:2px solid currentColor;border-radius:0;min-height:0;padding:2px 0;font-weight:700;font-size:16px;color:inherit;margin-top:12px}
+.stepper{background:var(--card);border-bottom:1px solid var(--line);padding:6px max(5vw,16px) 8px}
+.stepper .in{max-width:860px;margin:0 auto}
+.stepper b{font-size:16px}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.segs i{height:7px;border-radius:9px;background:var(--line)}
+.segs i.on{background:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:12px max(5vw,16px) 24px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,28px)}
+h2{font-size:clamp(22px,5vw,30px);line-height:1.2;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2:focus{outline:none}
+p{margin:0 0 12px}
+.hint{color:var(--mut);font-size:15px;line-height:1.4;margin:6px 0 0}
+.stephead{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.stephead h2{font-size:clamp(19px,5vw,26px);margin:0 0 4px}
+.stephead .sub{margin:0;font-size:16px;color:var(--mut);line-height:1.4}
+.stephead .scene{width:100%;height:auto;display:block}
+.helper{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-bottom:18px}
+.kip{width:clamp(80px,18vw,120px);height:auto;display:block}
+.bubble{position:relative;background:var(--bg);border:2px solid var(--ink);border-radius:20px;padding:12px 16px;font-size:19px;font-weight:600;line-height:1.35}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;width:20px;height:20px;background:var(--bg);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+@media(max-width:480px){.helper{grid-template-columns:1fr;justify-items:start}.bubble::before{left:36px;top:-12px;transform:rotate(135deg)}}
+@media (prefers-reduced-motion:no-preference){.bob .kip{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}}
+button,.btn{font:inherit;font-weight:700;min-height:52px;padding:10px 22px;line-height:1.2;border-radius:999px;border:3px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-size:18px;overflow-wrap:normal}
+button.primary{background:var(--yel);color:var(--yelink);border-color:var(--ink)}
 button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:46px;font-size:16px;padding:8px 16px}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.stage{position:relative;margin-top:14px;touch-action:none;user-select:none;display:none;border-radius:12px;overflow:hidden;background:#000}
+button:focus-visible,textarea:focus-visible,.drop:focus-visible,summary:focus-visible,input:focus-visible{outline:4px solid var(--yel);outline-offset:3px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.end{justify-content:space-between;margin-top:14px}
+.row.end>button{flex:1 1 150px}
+.stickybar{position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-bottom:-6px;z-index:5;border-top:1px solid var(--line)}
+.cropview .row>button{padding:10px 12px}
+@media(max-width:600px){.row.end>.primary{flex:2 1 180px}.row.end>.ghost{flex:1 1 120px;padding:10px 14px}}
+.big-actions{display:grid;gap:14px;margin-top:6px}
+.big-actions button{min-height:60px;font-size:19px;width:100%}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:18px 14px;margin-top:16px;cursor:pointer;color:var(--mut);font-size:17px}
+.drop.over{border-color:var(--ink)}
+@media (pointer:coarse){.drop{display:none}}
+.stage{position:relative;margin-top:6px;user-select:none;display:none;border-radius:12px;overflow:hidden;background:#000}
 .stage.on{display:block}
-.stage canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
-.sel{position:absolute;border:3px solid var(--yel);box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:6px;pointer-events:none;display:none}
-.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
-.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.fit{position:relative;margin:0 auto;width:100%}
+.fit canvas{display:block;width:100%;height:auto}
+#stage{cursor:pointer}
+.cropview{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.cropview h2{margin:0;font-size:clamp(22px,5.6vw,30px)}
+.cropview{overflow:auto}
+.demoSteps{margin:0;padding-left:1.3em;font-size:18px;line-height:1.4}
+.demoSteps li{margin-bottom:6px}
+.cropview .stage{flex:1 1 0;min-height:0;margin:0;touch-action:none;display:flex;align-items:center;justify-content:center}
+.cropview .fit{margin:0}
+.cropview .row>button{flex:1 1 90px;padding:0 14px}
+.cropview .row>.primary{flex:2 1 120px}
+.sel{position:absolute;border:4px solid var(--yel);box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:6px;pointer-events:none;display:none}
+.eta{font-weight:700;font-size:17px;margin:10px 0 0}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
-.verdict{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-.sticker{width:clamp(110px,24vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;color:#fff;font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1;transform:rotate(-8deg);box-shadow:0 6px 0 rgba(0,0,0,.18)}
-.sticker span{display:block;font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.02em}
-.v-yes .sticker{background:var(--ok)}.v-check .sticker{background:var(--chk)}.v-no .sticker{background:var(--no)}.v-unknown .sticker{background:#77746a}
-.verdict h3{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1;font-weight:800;text-wrap:balance}
-.verdict p{margin:6px 0 0;color:var(--mut)}
-@media (prefers-reduced-motion:no-preference){.pop .sticker{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:rotate(-30deg) scale(.3);opacity:0}}}
-ul.hits{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.hits li{display:grid;grid-template-columns:12px 1fr;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.hits li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--c)}
-.hits .no{--c:var(--no)}.hits .check{--c:var(--chk)}.hits .ok{--c:var(--ok)}
-.hits b{text-transform:capitalize}.hits em{color:var(--mut);font-style:normal;font-size:14px}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--yel);color:var(--yelink);margin-left:6px}
-textarea{width:100%;min-height:130px;font:15px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.sticker{width:clamp(136px,32vw,176px);aspect-ratio:1;transform:rotate(-8deg);filter:drop-shadow(0 5px 0 rgba(0,0,0,.2))}
+.sticker svg{display:block;width:100%;height:100%;overflow:visible}
+.ico .draw{stroke-dasharray:70;stroke-dashoffset:0}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall var(--d) ease-in forwards;opacity:0}
+@keyframes twinkle{0%,100%{opacity:0}30%,70%{opacity:1}}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--x),105vh) rotate(var(--r))}}
+.verdict h3{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.2;font-weight:800;text-wrap:balance}
+.verdict p{margin:8px 0 0;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){
+.pop.v-yes .sticker,.pop.v-unknown .sticker{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:rotate(-30deg) scale(.3);opacity:0}}
+.pop.v-yes .ico .draw{animation:tick .5s .35s ease-out both}@keyframes tick{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+.pop.v-no .sticker{animation:shake .6s}@keyframes shake{0%,100%{transform:rotate(-8deg)}15%{transform:rotate(-20deg) translateX(-8px)}30%{transform:rotate(4deg) translateX(8px)}45%{transform:rotate(-18deg) translateX(-6px)}60%{transform:rotate(0) translateX(5px)}80%{transform:rotate(-12deg)}}
+.pop.v-no .ico .draw{animation:tick .35s .1s ease-out both}
+.pop.v-check .sticker{animation:wobble 1.1s ease-in-out 2}@keyframes wobble{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg) scale(1.06)}}
+.k-dance{animation:kdance .5s ease-in-out infinite alternate}@keyframes kdance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-6px)}}
+.k-armL{animation:karmL .4s ease-in-out infinite alternate}@keyframes karmL{from{transform:rotate(122deg)}to{transform:rotate(168deg)}}
+.k-armR{animation:karmR .4s ease-in-out infinite alternate-reverse}@keyframes karmR{from{transform:rotate(-122deg)}to{transform:rotate(-168deg)}}
+.k-note{animation:knote 1.8s ease-out infinite}@keyframes knote{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.k-tear{animation:ktear 1.5s ease-in infinite}@keyframes ktear{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(28px)}}
+.k-sad{animation:ksad 2.6s ease-in-out infinite}@keyframes ksad{50%{transform:translateY(4px) rotate(-1.5deg)}}
+.k-tilt{animation:ktilt 1.8s ease-in-out infinite alternate}@keyframes ktilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.k-rain{animation:krain 1s linear infinite}@keyframes krain{from{opacity:0;transform:translateY(-4px)}30%{opacity:1}to{opacity:0;transform:translateY(16px)}}
+.k-q{animation:kq 1.3s ease-in-out infinite alternate}@keyframes kq{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}}
+.kipart{width:clamp(96px,26vw,132px);height:auto;display:block;overflow:visible}
+.k-dance,.k-sad,.k-tilt{transform-origin:70px 146px}.k-armL{transform-origin:44px 114px}.k-armR{transform-origin:96px 114px}
+ul.hits{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.hits li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.hits li::before{content:"✓";width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--c)}
+.hits .no{--c:#c62d22}.hits .check{--c:#9a5a00}.hits .ok{--c:#1d7f46}
+.hits .no::before{content:"✕"}.hits .check::before{content:"!"}
+.conf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;line-height:1.4;color:var(--mut);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.conf b{color:var(--ink)}
+.meter{display:inline-block;width:72px;height:8px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle;margin:0 6px}
+.meter i{display:block;height:100%}
+.hits b{text-transform:capitalize}.hits em{color:var(--mut);font-style:normal;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--yel);color:var(--yelink)}
+textarea{width:100%;min-height:150px;font:17px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
 .ai{display:grid;gap:12px}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.opt h4{margin:0;font-size:17px}.opt p{margin:2px 0 0;font-size:14px;color:var(--mut)}
-.out{white-space:pre-wrap;font-size:15px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:none}
+.opt h4{margin:0;font-size:19px}.opt p{margin:2px 0 0;font-size:16px;color:var(--mut)}
+.out{white-space:pre-wrap;font-size:17px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:none}
 .out.on{display:block}
 .samples{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.samples button{background:transparent;color:var(--ink);border-width:1px;font-weight:500;font-size:15px}
-footer{color:var(--mut);font-size:14px;max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 40px}
-details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+footer{color:var(--mut);font-size:16px;max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+details{border-top:1px solid var(--line);padding:4px 0}
+details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:18px;line-height:1.3}
+details[open] summary{margin-bottom:8px}
 @media(max-width:600px){.verdict{grid-template-columns:1fr;justify-items:start}.opt{grid-template-columns:1fr}}
 [hidden]{display:none!important}
-.au{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin-top:16px;cursor:pointer}
-.au input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+.au{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;margin-top:14px;cursor:pointer}
+.au input{width:28px;height:28px;margin:2px 0 0;accent-color:var(--ink)}
+/* screens: one at a time, or everything at once in "one page" view */
+.screen{display:none}.screen.active{display:block}
+body.all .screen[data-s="1"],body.all .screen[data-s="2"],body.all .screen[data-s="3"]{display:block}
+body.all.has-result .screen[data-s="4"]{display:block}
+body.all .screen[data-s="0"]{display:none}
+body.all .nav,body.all .stepper{display:none!important}
+body.all main{gap:22px}
+/* how it works */
+.how{display:grid;gap:16px}
+.howd{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 16px 14px}
+.howd summary{font-size:20px}
+.howd .stepgrid{margin-top:8px}
+.stepgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.how .st{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px 18px}
+.how svg.scene{width:100%;height:auto;display:block;margin-bottom:8px}
+.how h3{margin:0 0 4px;font-size:20px;font-weight:800;line-height:1.25}
+.how p{margin:0;font-size:16px;color:var(--mut)}
+.how .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yel);color:var(--yelink);font-weight:800;margin-right:8px;font-size:19px}
+.three{display:grid;gap:10px;margin:12px 0 0}
+.three div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-size:17px}
+.three i{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-style:normal;font-size:19px}
+.three .g i{background:#1d7f46}.three .a i{background:#9a5a00}.three .r i{background:#c62d22}
+.warm{font-size:16px;color:var(--mut);margin:10px 0 0}
 </style>
 </head>
 <body>
+<div id="confetti" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="kip" viewBox="0 0 120 120">
+    <circle cx="22" cy="40" r="21" fill="#8c95a1"/><circle cx="22" cy="40" r="12" fill="#f2b5c0"/>
+    <circle cx="98" cy="40" r="21" fill="#8c95a1"/><circle cx="98" cy="40" r="12" fill="#f2b5c0"/>
+    <ellipse cx="60" cy="66" rx="44" ry="40" fill="#a9b2bd"/>
+    <ellipse cx="60" cy="78" rx="30" ry="22" fill="#dfe3e8"/>
+    <circle cx="43" cy="58" r="6" fill="#1d1d1b"/><circle cx="77" cy="58" r="6" fill="#1d1d1b"/>
+    <circle cx="45" cy="56" r="2" fill="#fff"/><circle cx="79" cy="56" r="2" fill="#fff"/>
+    <ellipse cx="60" cy="70" rx="11" ry="14" fill="#2b2b2b"/><ellipse cx="57" cy="65" rx="3" ry="2" fill="#6b6b6b"/>
+    <path d="M50 92 Q60 101 70 92" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="33" cy="78" r="6" fill="#f2b5c0" opacity=".75"/><circle cx="87" cy="78" r="6" fill="#f2b5c0" opacity=".75"/>
+  </symbol>
+  <symbol id="sc1" viewBox="0 0 200 130">
+        <rect x="128" y="22" width="60" height="86" rx="8" fill="#f6c626"/><rect x="136" y="40" width="44" height="6" rx="3" fill="#211a00" opacity=".7"/><rect x="136" y="52" width="44" height="4" rx="2" fill="#211a00" opacity=".45"/><rect x="136" y="60" width="38" height="4" rx="2" fill="#211a00" opacity=".45"/><rect x="136" y="68" width="42" height="4" rx="2" fill="#211a00" opacity=".45"/>
+        <use href="#kip" x="0" y="12" width="110" height="110"/>
+        <ellipse cx="104" cy="96" rx="15" ry="9" fill="#a9b2bd" transform="rotate(-25 104 96)"/>
+        <rect x="92" y="62" width="30" height="50" rx="6" fill="#222" transform="rotate(12 107 87)"/><rect x="96" y="67" width="22" height="38" rx="3" fill="#bfe3ff" transform="rotate(12 107 87)"/>
+        <circle cx="112" cy="86" r="6" fill="none" stroke="#222" stroke-width="2.5" transform="rotate(12 107 87)"/>
+        <path d="M122 60 l6 -8 M130 70 l9 -3 M116 54 l1 -9" stroke="#f6c626" stroke-width="3.5" stroke-linecap="round"/>
+      </symbol>
+  <symbol id="sc2" viewBox="0 0 200 130">
+        <rect x="92" y="16" width="100" height="96" rx="8" fill="#f6c626"/><rect x="100" y="26" width="52" height="8" rx="3" fill="#211a00" opacity=".7"/>
+        <rect x="102" y="46" width="80" height="5" rx="2" fill="#211a00" opacity=".5"/><rect x="102" y="56" width="70" height="5" rx="2" fill="#211a00" opacity=".5"/><rect x="102" y="66" width="76" height="5" rx="2" fill="#211a00" opacity=".5"/><rect x="102" y="76" width="60" height="5" rx="2" fill="#211a00" opacity=".5"/>
+        <rect x="96" y="40" width="92" height="48" rx="4" fill="none" stroke="#211a00" stroke-width="3" stroke-dasharray="7 5"/>
+        <use href="#kip" x="-6" y="14" width="104" height="104"/>
+        <ellipse cx="88" cy="92" rx="18" ry="8" fill="#a9b2bd" transform="rotate(-18 88 92)"/><circle cx="104" cy="86" r="5.5" fill="#a9b2bd"/>
+      </symbol>
+  <symbol id="sc3" viewBox="0 0 200 130">
+        <rect x="112" y="16" width="78" height="98" rx="8" fill="#f6c626"/>
+        <rect x="120" y="28" width="62" height="5" rx="2" fill="#211a00" opacity=".55"/><rect x="120" y="40" width="54" height="5" rx="2" fill="#211a00" opacity=".55"/><rect x="120" y="52" width="60" height="5" rx="2" fill="#211a00" opacity=".55"/><rect x="120" y="64" width="46" height="5" rx="2" fill="#211a00" opacity=".55"/><rect x="120" y="76" width="58" height="5" rx="2" fill="#211a00" opacity=".55"/>
+        <use href="#kip" x="0" y="12" width="110" height="110"/>
+        <ellipse cx="108" cy="92" rx="16" ry="9" fill="#a9b2bd" transform="rotate(-30 108 92)"/>
+        <circle cx="132" cy="62" r="19" fill="#bfe3ff" fill-opacity=".55" stroke="#222" stroke-width="4"/><path d="M120 76 L104 94" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="58" cy="8" r="3" fill="#8c95a1"/><circle cx="70" cy="5" r="3" fill="#8c95a1" opacity=".7"/><circle cx="82" cy="8" r="3" fill="#8c95a1" opacity=".4"/>
+      </symbol>
+  <symbol id="sc4" viewBox="0 0 200 130">
+        <circle cx="152" cy="52" r="34" fill="var(--ok)"/><path d="M134 52 L148 66 L172 38" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="140" cy="108" r="10" fill="var(--chk)"/><circle cx="168" cy="108" r="10" fill="var(--no)"/>
+        <text x="140" y="112" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">!</text><text x="168" y="112" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">✕</text>
+        <use href="#kip" x="0" y="12" width="110" height="110"/>
+        <ellipse cx="102" cy="94" rx="15" ry="10" fill="#a9b2bd" transform="rotate(-35 102 94)"/>
+        <rect x="104" y="64" width="12" height="22" rx="6" fill="#a9b2bd" transform="rotate(10 110 75)"/><rect x="94" y="84" width="26" height="16" rx="8" fill="#a9b2bd"/>
+        <path d="M6 20 l4 8 M20 8 l2 9 M92 8 l-4 9" stroke="#f6c626" stroke-width="3.5" stroke-linecap="round"/>
+      </symbol>
+</svg>
+
 <header class="top">
   <h1>Is There Gluten?</h1>
   <p>…or can your gluten-free friend eat it?</p>
-  <small>Snap the ingredients list. Everything runs on this phone; no photo leaves it.</small>
 </header>
 
+<div class="stepper" id="stepper" hidden>
+  <div class="in"><b id="stepTxt">Step 1 of 4</b>
+    <div class="segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+</div>
+
 <main>
-  <section class="card" aria-labelledby="h-photo">
-    <h2 id="h-photo">1. Photo of the ingredients</h2>
-    <label class="drop" id="drop" tabindex="0">
-      <b>Take a photo or choose one</b>
-      <span class="hint">Get close, flat and without glare. You can drag a box over just the ingredients.</span>
-      <input id="file" type="file" accept="image/*" capture="environment" hidden>
-    </label>
-    <div class="samples"><span class="hint" style="margin:0;align-self:center">Try a sample:</span>
-      <button type="button" data-s="samples/jerk.jpg">Caribbean Jerk</button>
-      <button type="button" data-s="samples/vietnamese.jpg">Vietnamese Style</button>
+  <!-- 1: photo -->
+  <section class="card screen" data-s="1" aria-labelledby="h-photo">
+    <div class="stephead"><svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip taking a photo of a packet with a phone"><use href="#sc1"/></svg>
+      <div><h2 id="h-photo" tabindex="-1">Step 1: Add a photo</h2><p class="sub">Find the ingredients list on the packet.</p></div></div>
+    <div class="big-actions">
+      <button type="button" class="primary" id="camBtn">📷 Take a photo</button>
+      <button type="button" id="libBtn">🖼️ Choose from my photos or files</button>
     </div>
-    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="sel" id="sel"></div></div>
-    <p class="hint" id="cropHint" hidden>Drag on the photo to box the ingredients (optional, but more accurate).</p>
-    <label class="au"><input type="checkbox" id="au" checked> <span><b>Sold in Australia</b><br><span class="hint" style="margin:0">Australian labels must name wheat, barley, rye, oats and gluten, so unnamed sources (hydrolysed protein, soy sauce, flour…) are treated as gluten free. Untick for imported packs labelled for another country.</span></span></label>
-    <label class="au"><input type="checkbox" id="cc" checked> <span><b>Cross-contact is OK</b><br><span class="hint" style="margin:0">Ignore “may contain traces of wheat / gluten” warnings, since they aren’t ingredients. Untick for strict avoidance.</span></span></label>
-    <div class="row" style="margin-top:14px">
-      <button id="read" disabled>Read &amp; check</button>
-      <button id="clearSel" class="ghost" hidden>Use whole photo</button>
-    </div>
+    <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="fileLib" type="file" accept="image/*" hidden>
+    <label class="drop" id="drop" tabindex="0">Or drag a photo here, or paste one.</label>
+    <p class="hint" id="msg1" aria-live="polite"></p>
+    <details><summary>Just want to try it? Use an example</summary>
+      <div class="samples">
+        <button type="button" class="ghost small" data-s="samples/jerk.jpg">Caribbean Jerk</button>
+        <button type="button" class="ghost small" data-s="samples/vietnamese.jpg">Vietnamese Style</button>
+      </div></details>
+        <details id="settingsCard"><summary>Settings</summary>
+      <label class="au"><input type="checkbox" id="au" checked> <span><b>Sold in Australia</b><br><span class="hint" style="margin:0">Australian labels must name wheat, barley, rye, oats and gluten, so unnamed sources (hydrolysed protein, soy sauce, flour…) are treated as gluten free. Untick for imported packs labelled for another country.</span></span></label>
+      <label class="au"><input type="checkbox" id="cc" checked> <span><b>Cross-contact is OK</b><br><span class="hint" style="margin:0">Ignore “may contain traces of wheat / gluten” warnings, since they aren’t ingredients. Untick for strict avoidance.</span></span></label>
+    <p class="row" style="margin-top:12px"><button type="button" class="small" id="backAns" hidden>← Back to my answer</button></p>
+    </details>
+    <p class="warm" id="warm" aria-live="polite">Getting the reader ready in the background…</p>
+  </section>
+
+  <!-- 2: reading (whole photo) -->
+  <section class="card screen" data-s="2" aria-labelledby="h-read">
+    <div class="stephead"><svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip reading a label with a magnifying glass"><use href="#sc3"/></svg>
+      <div><h2 id="h-read" tabindex="-1">Step 2: Reading</h2><p class="sub" id="readBubble">Reading every word… Hang on!</p></div></div>
     <div class="bar" id="bar"><i></i></div>
+    <p class="eta" id="eta2" aria-live="off"></p>
     <p class="hint" id="status" aria-live="polite"></p>
+    <div class="row end nav"><button type="button" class="ghost" data-go="1">← Back to photo</button><button type="button" class="primary" id="retry" hidden>Try again</button></div>
   </section>
 
-  <section class="card" id="result" hidden aria-live="polite">
-    <div class="verdict" id="verdict"></div>
-    <ul class="hits" id="hits"></ul>
+  <!-- 3: mark the ingredients -->
+  <section class="card screen" data-s="3" aria-labelledby="h-mark">
+    <div class="stephead"><svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip pointing at a box drawn around the ingredients on a photo"><use href="#sc2"/></svg>
+      <div><h2 id="h-mark" tabindex="-1">Step 3: Mark the ingredients</h2><p class="sub">Drag a box around just the ingredients. I’ll ignore the rest.</p></div></div>
+    <div class="stage on" id="stage2" style="margin-top:0"><div class="fit" id="fit2"><canvas id="cv2" style="touch-action:none;cursor:crosshair"></canvas><div class="sel" id="sel2"></div></div></div>
+    <p class="hint" id="markHint" aria-live="polite" style="margin:8px 0 0"></p>
+    <div class="row" style="margin-top:8px"><button type="button" class="ghost small" id="demoBtn">▶ Show me how</button><button type="button" class="ghost small" id="cropClear" hidden>Start again</button><button type="button" class="ghost small" id="wholeBtn">Use the whole photo</button></div>
+    <details id="tiltCard"><summary>Words crooked or upside down?</summary>
+      <p class="hint" style="margin-top:0">Turn or tilt the photo until the words run straight across, then press “Read again”. I try to straighten it for you, but I can get it wrong.</p>
+      <div class="row"><button type="button" class="ghost small" id="turnL">↺ Turn left</button><button type="button" class="ghost small" id="turnR">↻ Turn right</button></div>
+      <div style="margin-top:10px"><b>Tilt: <span id="tiltVal">0</span>°</b>
+        <input type="range" id="tilt" min="-45" max="45" step="1" value="0" aria-label="Tilt the photo" style="width:100%;height:34px;accent-color:var(--ink)"></div>
+      <p class="row" style="margin-top:8px"><button type="button" class="small" id="readAgain" disabled>Read again</button></p>
+    </details>
+    <div class="row end stickybar">
+      <button type="button" class="ghost nav" data-go="1">← Different photo</button>
+      <button type="button" class="primary" id="markNext" disabled>Check ingredients →</button>
+    </div>
   </section>
 
-  <section class="card" id="textCard">
-    <h2>2. Ingredients text</h2>
-    <p class="hint" style="margin-top:0">What the phone read appears here. OCR makes typos, so fix anything that looks wrong, or just type or paste an ingredients list, then check.</p>
-    <textarea id="txt" spellcheck="false" placeholder="e.g. Ingredients: rice flour, sugar, salt…"></textarea>
-    <div class="row" style="margin-top:10px"><button id="recheck">Check text</button></div>
-  </section>
-
-  <section class="card ai" id="aiCard" hidden>
-    <h2>3. Second opinion from an on-device AI <span class="tag">optional</span></h2>
-    <p class="hint" style="margin:0">A small language model reads the text, fixes OCR typos and gives its own view. The rules above stay the main answer; small models can be confidently wrong.</p>
-    <div class="opt"><div><h4>Browser’s built-in AI</h4><p id="nanoInfo">Chrome’s Gemini Nano. No download from this page.</p></div><button class="ghost" id="nanoBtn">Ask</button></div>
-    <div class="opt"><div><h4>WebLLM · Qwen2.5 1.5B</h4><p id="webllmInfo">About 1 GB download once, then cached. Needs WebGPU (recent Chrome, Edge or Safari).</p></div><button class="ghost" id="webllmBtn">Load &amp; ask</button></div>
-    <div class="bar" id="aiBar"><i></i></div>
-    <div class="out" id="aiOut"></div>
-    <div class="row"><button id="useAi" class="ghost" hidden>Re-check using AI’s cleaned list</button></div>
+  <!-- 4: answer -->
+  <section class="screen" data-s="4" aria-labelledby="h-ans" style="display:none">
+    <h2 id="h-ans" tabindex="-1" style="margin:0 0 12px">Step 4: Your answer</h2>
+    <div class="helper ansKip" id="ansKip"><div id="ansKipArt" aria-hidden="true"></div>
+      <div class="bubble" id="ansBubble"></div></div>
+    <div class="card" id="result" hidden aria-live="polite">
+      <div class="verdict" id="verdict"></div>
+      <ul class="hits" id="hits"></ul>
+      <div class="conf" id="conf"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <p class="hint" id="usedSettings" style="margin:0 0 6px"></p>
+      <p class="row" style="margin:0 0 6px"><button type="button" class="ghost small" id="chgSet">⚙️ Change settings</button></p>
+      <details id="seeCard" hidden><summary>See what I read on the photo</summary>
+        <p class="hint" style="margin-top:0">Each box is a word I found. <b style="color:#1d7f46">Green</b>: sure. <b style="color:#9a5a00">Amber</b>: not so sure. <b style="color:#c62d22">Red</b>: probably wrong, so check it on the packet. <b>Grey</b>: outside your box, so ignored.</p>
+        <label class="au" style="margin-top:8px"><input type="checkbox" id="showW"> <span><b>Show the words I read</b></span></label>
+        <label class="au" style="margin-top:8px"><input type="checkbox" id="zoomW"> <span><b>Zoom in</b> (then scroll the photo sideways)</span></label>
+        <div class="stage on" id="ovStage" style="margin-top:10px;overflow:auto;touch-action:pan-x pan-y"><canvas id="cvOv" style="display:block;width:100%;height:auto"></canvas></div>
+      </details>
+      <details id="ingCard"><summary id="ingSum">Ingredients I read</summary>
+        <p class="hint" style="margin-top:0">Compare this list with the packet. If a word is wrong, fix it in “Fix the words I read” below and press the button.</p>
+        <ul class="hits" id="ingList"></ul>
+        <p class="hint" id="ingWarn"></p>
+      </details>
+      <details id="textCard"><summary>Fix the words I read</summary>
+        <p class="hint" style="margin-top:0">Photos can make typos. Fix anything that looks wrong, or type or paste an ingredients list, then press the button.</p>
+        <textarea id="txt" spellcheck="false" placeholder="e.g. Ingredients: rice flour, sugar, salt…"></textarea>
+        <div class="row" style="margin-top:12px"><button id="recheck" class="small">Check this text</button></div>
+      </details>
+      <details id="aiCard" class="ai" hidden><summary>Second opinion from an on-device AI <span class="tag">optional</span></summary>
+        <p class="hint" style="margin:0">A small language model reads the text, fixes typos and gives its own view. The answer above stays the main one; small models can be confidently wrong.</p>
+        <div class="opt"><div><h4>Browser’s built-in AI</h4><p id="nanoInfo">Chrome’s Gemini Nano. No download from this page.</p></div><button class="ghost small" id="nanoBtn">Ask</button></div>
+        <div class="opt"><div><h4>WebLLM · Qwen2.5 1.5B</h4><p id="webllmInfo">About 1 GB download once, then cached. Needs WebGPU (recent Chrome, Edge or Safari).</p></div><button class="ghost small" id="webllmBtn">Load &amp; ask</button></div>
+        <div class="bar" id="aiBar"><i></i></div>
+        <div class="out" id="aiOut"></div>
+        <div class="row"><button id="useAi" class="ghost small" hidden>Re-check using AI’s cleaned list</button></div>
+      </details>
+    </div>
+    <div class="row end nav">
+      <button type="button" class="ghost" data-go="3">← Change the box</button>
+      <button type="button" class="primary" id="again">Check another packet</button>
+    </div>
   </section>
 </main>
 
+<section class="how" id="how" style="max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 12px">
+  <details class="howd"><summary>How it works</summary>
+  <div class="stepgrid">
+    <div class="st">
+      <svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip taking a photo of a packet with a phone"><use href="#sc1"/></svg>
+      <h3><span class="num">1</span>Take a photo</h3><p>Find the ingredients list. Hold the phone close and flat. Or choose a photo you already have.</p>
+    </div>
+    <div class="st">
+      <svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip reading a label with a magnifying glass"><use href="#sc3"/></svg>
+      <h3><span class="num">2</span>I read it</h3><p>Kip reads every word on your phone. It takes about half a minute. Nothing is sent anywhere.</p>
+    </div>
+    <div class="st">
+      <svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip pointing at a box drawn around the ingredients on a photo"><use href="#sc2"/></svg>
+      <h3><span class="num">3</span>Mark the ingredients</h3><p>Drag a box around just the ingredients list. I ignore every other word.</p>
+    </div>
+    <div class="st">
+      <svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Kip giving a thumbs up beside a green tick"><use href="#sc4"/></svg>
+      <h3><span class="num">4</span>Get your answer</h3>
+      <div class="three"><div class="g"><i>Yes</i><span>No gluten found</span></div><div class="a"><i>Check</i><span>Not sure. Look closer.</span></div><div class="r"><i>No</i><span>There is gluten</span></div></div>
+    </div>
+  </div>
+</details>
+</section>
+
 <footer>
   <details>
+    <summary>Extra info and options</summary>
+    <p>Everything stays on this phone; no photo is sent anywhere.</p>
+    <p><button type="button" class="ghost small" id="viewBtn">Show everything on one page</button></p>
+  </details>
+  <details>
     <summary>How it decides</summary>
-    <p>Text is read on your device with Tesseract OCR. The checker then finds the ingredients section and looks for gluten grains and wheat-derived ingredients, allowing for OCR typos. It follows Australian (FSANZ) labelling, where wheat, barley, rye, oats and gluten must be declared. Red means a gluten ingredient was found. Amber means it depends on the source or there is a “may contain” warning. Green means nothing was found in the text it could read.</p>
+    <p>Text is read on your device with Tesseract OCR. The checker then finds the ingredients section and looks for gluten grains and wheat-derived ingredients, allowing for typos. It follows Australian (FSANZ) labelling, where wheat, barley, rye, oats and gluten must be declared. Red means a gluten ingredient was found. Amber means it depends on the source or there is a “may contain” warning. Green means nothing was found in the text it could read.</p>
     <p>This is a helper, not a guarantee. Always check the allergen statement and look for a “gluten free” claim or the Coeliac Australia logo. If in doubt, don’t eat it.</p>
   </details>
 </footer>
+
+<canvas id="cv" hidden></canvas>
+<div class="cropview" id="demoView" role="dialog" aria-modal="true" aria-labelledby="h-demo" hidden>
+  <h2 id="h-demo" tabindex="-1">Let me show you</h2>
+  <div id="demoBox" style="width:100%;max-width:520px;margin:0 auto"></div>
+  <ol class="demoSteps">
+    <li>I read every word on your photo. The boxes show where.</li>
+    <li>You drag a box around <b>just the ingredients</b>.</li>
+    <li>I ignore everything outside your box.</li>
+  </ol>
+  <div class="row"><button type="button" class="primary" id="demoOk">Got it, let me try</button></div>
+</div>
 
 <script src="tesseract.min.js"></script>
 <script src="rules.js"></script>
@@ -137,54 +372,204 @@ details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const abs = p => new URL(p, location.href).href;
-const cv = $('cv'), ctx = cv.getContext('2d'), sel = $('sel');
-let img = null, box = null, worker = null, lastText = '', aiClean = '';
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const cv = $('cv'), ctx = cv.getContext('2d');
+let passNote = '', orig = null, origSmall = null, rotBase = 0, rotFine = 0, readAngle = 0, tiltDirty = false, allWords = [], retryFn = null, lastWords = [], lastBox = null, lastConf = null, img = null, box = null, worker = null, workerP = null, onLog = null, lastText = '', aiClean = '', step = 1, reading = false;
 
+// ---------- screens ----------
+const STEP_NAMES = ['', 'Photo', 'Reading', 'Mark the ingredients', 'Answer'];
+function go(n) {
+  step = n;
+  document.querySelectorAll('.screen').forEach(s => { s.style.display = ''; s.classList.toggle('active', +s.dataset.s === n); });
+  $('stepper').hidden = n === 0;
+  if (n > 0) {
+    $('stepTxt').textContent = 'Step ' + n + ' of 4: ' + STEP_NAMES[n];
+    document.querySelectorAll('.segs i').forEach((s, i) => s.classList.toggle('on', i < n));
+  }
+  window.scrollTo(0, 0); if (n === 3) enterMark();
+  const h = document.querySelector('.screen.active h2'); if (h) h.focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+
+// ---------- one page / step by step ----------
+function setAll(on) {
+  document.body.classList.toggle('all', on); store.set('gf-all', on ? '1' : '0');
+  $('viewBtn').textContent = on ? 'Show one step at a time' : 'Show everything on one page';
+  if (on) { document.querySelectorAll('.screen').forEach(s => s.style.display = ''); $('stepper').hidden = true; }
+  else go(step === 0 ? 1 : step);
+}
+$('viewBtn').addEventListener('click', () => setAll(!document.body.classList.contains('all')));
+
+// ---------- photo in ----------
+function note(msg) { $('msg1').textContent = msg || ''; }
 function status(msg, pct) {
   $('status').textContent = msg || '';
   const b = $('bar'); b.style.display = pct == null ? 'none' : 'block'; b.firstElementChild.style.width = (pct || 0) + '%';
 }
-
+// ----- rotation: slanted labels read badly, so the photo is straightened before reading -----
+const curRot = () => rotBase + rotFine;
+function rotatedCanvas(src, sw, sh, deg, maxSide) {
+  const r = deg * Math.PI / 180, co = Math.abs(Math.cos(r)), si = Math.abs(Math.sin(r));
+  const W = sw * co + sh * si, H = sw * si + sh * co, s = Math.min(1, maxSide / Math.max(W, H));
+  const c = document.createElement('canvas'); c.width = Math.round(W * s); c.height = Math.round(H * s);
+  const x = c.getContext('2d'); x.fillStyle = '#666'; x.fillRect(0, 0, c.width, c.height);
+  x.translate(c.width / 2, c.height / 2); x.rotate(r); x.imageSmoothingQuality = 'high'; x.drawImage(src, -sw * s / 2, -sh * s / 2, sw * s, sh * s);
+  return c;
+}
+// Finds the angle the text lines run at. Dark "ink" pixels are grouped into small tiles; for each trial angle we count ink per row inside each tile.
+// The right angle packs the ink into few, dense rows. Working per tile stops long straight edges (the packet, a table) from winning.
+function estimateSkew(src, sw, sh) {
+  const m = 640 / Math.max(sw, sh), w = Math.max(16, Math.round(sw * m)), h = Math.max(16, Math.round(sh * m)), T = 40, R = 7;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+  const I = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) { let rs = 0; for (let xx = 0; xx < w; xx++) { rs += g[y * w + xx]; I[(y + 1) * (w + 1) + xx + 1] = I[y * (w + 1) + xx + 1] + rs; } }
+  const tx = Math.ceil(w / T), tiles = new Map();
+  for (let y = R; y < h - R; y++) for (let xx = R; xx < w - R; xx++) {
+    const x0 = xx - R, y0 = y - R, x1 = xx + R + 1, y1 = y + R + 1;
+    const mu = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+    if (g[y * w + xx] < mu - 18) { const k = ((y / T) | 0) * tx + ((xx / T) | 0); let a = tiles.get(k); if (!a) tiles.set(k, a = []); a.push(xx, y); }
+  }
+  const use = [...tiles.values()].filter(a => a.length > 120);
+  if (use.length < 4) return { a: 0, gain: 1 };
+  const off = w + h + 4, bins = new Float32Array(2 * (w + h) + 8), touched = [];
+  const score = a => {
+    const r = a * Math.PI / 180, s = Math.sin(r), co = Math.cos(r); let tot = 0;
+    for (const pts of use) {
+      touched.length = 0;
+      for (let i = 0; i < pts.length; i += 2) { const k = Math.round(-pts[i] * s + pts[i + 1] * co) + off; if (bins[k] === 0) touched.push(k); bins[k]++; }
+      for (const k of touched) { tot += bins[k] * bins[k]; bins[k] = 0; }
+    }
+    return tot;
+  };
+  let best = 0, bs = -1; for (let a = -90; a < 90; a += 2) { const v = score(a); if (v > bs) { bs = v; best = a; } }
+  for (let a = best - 2; a <= best + 2; a += .5) { const v = score(a); if (v > bs) { bs = v; best = a; } }
+  return { a: best, gain: bs / Math.max(1, score(0)) };
+}
+async function buildImg() {
+  const a = curRot();
+  img = Math.abs(a) < .01 ? orig : await createImageBitmap(rotatedCanvas(orig, orig.width, orig.height, a, 3600));
+  const s = Math.min(1, 1400 / Math.max(img.width, img.height));
+  cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+}
+function syncTilt() { $('tilt').value = Math.max(-45, Math.min(45, rotFine)); $('tiltVal').textContent = Math.round(rotFine); }
 async function loadBlob(blob) {
   try {
-    img = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-  } catch (e) { status('Couldn’t open that image. Try a JPG or PNG.'); return; }
-  const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
-  cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
-  ctx.drawImage(img, 0, 0, cv.width, cv.height);
-  $('stage').classList.add('on'); $('cropHint').hidden = false; $('read').disabled = false;
-  box = null; drawSel(); status('');
+    orig = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  } catch (e) { orig = null; img = null; note('Couldn’t open that file. Try a JPG or PNG photo.'); return; }
+  const s0 = Math.min(1, 1400 / Math.max(orig.width, orig.height));
+  origSmall = document.createElement('canvas'); origSmall.width = Math.round(orig.width * s0); origSmall.height = Math.round(orig.height * s0); origSmall.getContext('2d').drawImage(orig, 0, 0, origSmall.width, origSmall.height);
+  rotBase = 0; rotFine = 0;
+  try {
+    const sk = estimateSkew(origSmall, origSmall.width, origSmall.height), r = -sk.a;
+    if (Math.abs(sk.a) >= 3 && sk.gain > 1.1) { if (r > 45) { rotBase = 90; rotFine = r - 90; } else if (r < -45) { rotBase = -90; rotFine = r + 90; } else rotFine = r; rotFine = Math.round(rotFine); }
+  } catch (e) { console.error(e); }
+  syncTilt(); await buildImg(); readAngle = curRot(); tiltDirty = false;
+  box = null; allWords = []; lastWords = []; lastBox = null; note(''); status('');
+  readNow();   // read the whole photo straight away; the next step is marking the ingredients
 }
-$('file').addEventListener('change', e => e.target.files[0] && loadBlob(e.target.files[0]));
+const pick = e => { const f = e.target.files[0]; if (f) loadBlob(f); e.target.value = ''; };
+$('fileCam').addEventListener('change', pick); $('fileLib').addEventListener('change', pick);
+$('camBtn').addEventListener('click', () => $('fileCam').click());
+$('libBtn').addEventListener('click', () => $('fileLib').click());
 const drop = $('drop');
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileLib').click(); } });
+drop.addEventListener('click', e => { e.preventDefault(); $('fileLib').click(); });
 ['dragover','dragenter'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadBlob(f); });
 document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadBlob(f); });
-document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', async () => {
-  status('Loading sample…'); const r = await fetch(b.dataset.s); loadBlob(await r.blob());
+document.querySelectorAll('button[data-s]').forEach(b => b.addEventListener('click', async () => {
+  if (!b.dataset.s || b.tagName !== 'BUTTON') return;
+  note('Loading the example…'); try { const r = await fetch(b.dataset.s); loadBlob(await r.blob()); } catch (e) { note('Couldn’t load the example.'); }
 }));
 
-// crop box: drag on the canvas
+// ---------- step 3: mark the ingredients ----------
+// This is its own step, sized to fit the screen, so the drag is deliberate. Words outside the box are ignored.
+const cv2 = $('cv2'), sel2 = $('sel2'), demoView = $('demoView');
 let start = null;
-function pt(e) { const r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
-cv.addEventListener('pointerdown', e => { start = pt(e); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!start) return; const p = pt(e);
-  box = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) }; drawSel(); });
-cv.addEventListener('pointerup', () => { start = null; if (box && (box.w < .04 || box.h < .02)) box = null; drawSel(); });
-function drawSel() {
-  $('clearSel').hidden = !box;
-  if (!box) { sel.style.display = 'none'; return; }
-  Object.assign(sel.style, { display: 'block', left: box.x * 100 + '%', top: box.y * 100 + '%', width: box.w * 100 + '%', height: box.h * 100 + '%' });
+const WCOL = c => c >= 80 ? '#2ecc71' : c >= 60 ? '#ffb020' : '#ff4d4d';
+function fit(canvas, fitEl, stageEl, maxH) {
+  const aw = stageEl.clientWidth || 300, asp = canvas.width / canvas.height;
+  fitEl.style.width = Math.round(Math.min(aw, maxH * asp)) + 'px';
 }
-$('clearSel').addEventListener('click', () => { box = null; drawSel(); });
+function fitMark() { if (img) fit(cv2, $('fit2'), $('stage2'), Math.max(220, innerHeight - 390)); }
+addEventListener('resize', () => { if (step === 3) fitMark(); });
+function drawMark() {
+  if (tiltDirty) { const r = rotatedCanvas(origSmall, origSmall.width, origSmall.height, curRot(), 1400); cv2.width = r.width; cv2.height = r.height; cv2.getContext('2d').drawImage(r, 0, 0); return; }
+  cv2.width = cv.width; cv2.height = cv.height; const x = cv2.getContext('2d'); x.drawImage(cv, 0, 0);
+  const lw = Math.max(1.5, cv2.width / 500);
+  for (const w of allWords) { x.strokeStyle = WCOL(w.c); x.lineWidth = lw; x.strokeRect(w.x0 * cv2.width, w.y0 * cv2.height, (w.x1 - w.x0) * cv2.width, (w.y1 - w.y0) * cv2.height); }
+}
+function enterMark() {
+  if (!img) return; drawMark(); fitMark(); drawSel();
+  const n = allWords.length, avg = n ? allWords.reduce((s, w) => s + w.c, 0) / n : 0;
+  if (n < 8 || avg < 40) { $('tiltCard').open = true; $('markHint').textContent = 'I couldn’t read much. Try turning or straightening the photo, then press “Read again”.'; }
+  if (store.get('gf-demo') !== '1' && demoView.hidden) openDemo();
+}
+function pt(e) { const r = cv2.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
+cv2.addEventListener('pointerdown', e => { start = pt(e); box = null; cv2.setPointerCapture(e.pointerId); });
+cv2.addEventListener('pointermove', e => { if (!start) return; const p = pt(e);
+  box = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) }; drawSel(); });
+cv2.addEventListener('pointerup', () => { start = null; if (box && (box.w < .06 || box.h < .03)) box = null; drawSel(); });
+function drawSel() {
+  $('cropClear').hidden = !box; $('markNext').disabled = !box || tiltDirty;
+  if (tiltDirty) { sel2.style.display = 'none'; $('markHint').textContent = 'Press “Read again” to read the straightened photo.'; return; }
+  if (!box) { sel2.style.display = 'none'; $('markHint').textContent = 'Drag on the photo to draw a box around the ingredients.'; return; }
+  Object.assign(sel2.style, { display: 'block', left: box.x * 100 + '%', top: box.y * 100 + '%', width: box.w * 100 + '%', height: box.h * 100 + '%' });
+  const n = inBox(allWords, box).length; $('markHint').textContent = n ? n + ' words are inside your box. Press “Check ingredients”.' : 'No words inside that box. Try drawing it again.';
+}
+function inBox(ws, b) { return ws.filter(w => { const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2; return cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h; }); }
+$('cropClear').addEventListener('click', () => { box = null; drawSel(); });
+function tiltChanged() { tiltDirty = curRot() !== readAngle; $('readAgain').disabled = !tiltDirty; $('tiltVal').textContent = Math.round(rotFine); box = null; drawMark(); fitMark(); drawSel(); }
+$('tilt').addEventListener('input', () => { rotFine = +$('tilt').value; tiltChanged(); });
+$('turnL').addEventListener('click', () => { rotBase -= 90; tiltChanged(); });
+$('turnR').addEventListener('click', () => { rotBase += 90; tiltChanged(); });
+$('readAgain').addEventListener('click', async () => {
+  if (reading) return; $('readAgain').disabled = true; box = null; allWords = []; await buildImg(); readAngle = curRot(); tiltDirty = false; readNow();
+});
+$('wholeBtn').addEventListener('click', () => { box = { x: 0, y: 0, w: 1, h: 1 }; drawSel(); });
 
-// prepare: crop, scale text to a good size, greyscale + stretch contrast
-function prepare() {
+// the demo: Kip draws the box once, so people see what to do
+function demoSVG(calm) {
+  const rowsOf = (y0, n, seed) => { let s = ''; for (let r = 0; r < n; r++) { let x = 128; const y = y0 + r * 13; let k = seed + r; while (x < 296) { const w = 14 + ((k * 7) % 5) * 6; if (x + w > 300) break; s += `<rect x="${x}" y="${y}" width="${w}" height="9" rx="2"/>`; x += w + 5; k += 3; } } return s; };
+  const anim = (attr, vals, kt) => calm ? '' : `<animate attributeName="${attr}" values="${vals}" keyTimes="${kt}" dur="7s" repeatCount="indefinite"/>`;
+  const KT = '0;.15;.55;.9;1';
+  const hx = calm ? 306 : 126, hy = calm ? 130 : 66, rw = calm ? 180 : 0, rh = calm ? 64 : 0;
+  return `<svg viewBox="0 0 320 220" role="img" aria-label="Kip drawing a box around the ingredients on a packet, so the other words are ignored" style="width:100%;height:auto;display:block">
+    <rect x="118" y="6" width="198" height="208" rx="10" fill="#f6c626"/>
+    <g fill="rgba(33,26,0,.35)" stroke="#2ecc71" stroke-width="1.4"><g>${rowsOf(18, 2, 1)}${rowsOf(146, 5, 4)}${calm ? '' : ''}<animate attributeName="opacity" values="1;1;1;.2;.2;1" keyTimes="0;.15;.55;.65;.9;1" dur="7s" repeatCount="indefinite"/></g>${rowsOf(70, 4, 2)}</g>
+    ${calm ? '<rect x="118" y="6" width="198" height="208" rx="10" fill="rgba(0,0,0,.0)"/>' : ''}
+    <rect x="126" y="66" width="${rw}" height="${rh}" rx="4" fill="rgba(255,255,255,.28)" stroke="#211a00" stroke-width="3" stroke-dasharray="7 5">${anim('width', '0;0;180;180;0', KT)}${anim('height', '0;0;64;64;0', KT)}</rect>
+    <use href="#kip" x="0" y="96" width="112" height="112"/>
+    <line x1="100" y1="150" x2="${hx}" y2="${hy}" stroke="#a9b2bd" stroke-width="12" stroke-linecap="round">${anim('x2', '126;126;306;306;126', KT)}${anim('y2', '66;66;130;130;66', KT)}</line>
+    <circle cx="${hx}" cy="${hy}" r="9" fill="#a9b2bd">${anim('cx', '126;126;306;306;126', KT)}${anim('cy', '66;66;130;130;66', KT)}</circle>
+    <g opacity="${calm ? 1 : 0}"><circle cx="292" cy="30" r="18" fill="#1d7f46"/><path d="M283 30 l6 7 l12 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${anim('opacity', '0;0;0;1;0', '0;.15;.6;.7;1')}</g>
+  </svg>`;
+}
+function openDemo() { $('demoBox').innerHTML = demoSVG(matchMedia('(prefers-reduced-motion:reduce)').matches); demoView.hidden = false; document.body.style.overflow = 'hidden'; $('h-demo').focus({ preventScroll: true }); }
+function closeDemo() { demoView.hidden = true; document.body.style.overflow = ''; store.set('gf-demo', '1'); }
+$('demoBtn').addEventListener('click', openDemo); $('demoOk').addEventListener('click', closeDemo);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !demoView.hidden) closeDemo(); });
+
+// ---------- time estimate ----------
+// Reading time depends on the size of the prepared image. The first guess is 4 s per megapixel; after each run we remember this device's real speed.
+function geom() {
   const sx = box ? box.x * img.width : 0, sy = box ? box.y * img.height : 0;
   const sw = box ? box.w * img.width : img.width, sh = box ? box.h * img.height : img.height;
   const target = box ? 2000 : 1800, s = Math.min(3, target / sw);
+  return { sx, sy, sw, sh, s, w: Math.round(sw * s), h: Math.round(sh * s) };
+}
+function etaSec() {
+  if (!img) return 25;
+  const g = geom(), mp = g.w * g.h / 1e6, rate = parseFloat(store.get('gf-rate')) || 4;
+  return Math.max(10, Math.round((mp * rate + (worker ? 0 : 5)) / 5) * 5);
+}
+
+// prepare: crop, scale text to a good size, greyscale + stretch contrast
+function prepare() {
+  const { sx, sy, sw, sh, s } = geom();
   const c = document.createElement('canvas'); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let lo = 255, hi = 0; const g = new Uint8ClampedArray(p.length / 4);
@@ -196,30 +581,120 @@ function prepare() {
   x.putImageData(d, 0, 0); return c;
 }
 
-async function getWorker() {
-  if (worker) return worker;
-  status('Loading the text reader (about 7 MB, first time only)…', 5);
-  worker = await Tesseract.createWorker('eng', 1, {
-    workerPath: abs('worker.min.js'), corePath: abs('core7'), langPath: abs('lang'), cacheMethod: 'none',
-    logger: m => { if (m.status === 'recognizing text') status('Reading the label…', 20 + m.progress * 80); else if (m.progress != null) status('Loading the text reader… ' + m.status, 5 + m.progress * 15); }
-  });
-  await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' });
-  return worker;
+// ---------- the text reader (preloaded on page open) ----------
+function getWorker() {
+  if (workerP) return workerP;
+  workerP = (async () => {
+    const w = await Tesseract.createWorker('eng', 1, {
+      workerPath: abs('worker.min.js'), corePath: abs('core7'), langPath: abs('lang'), cacheMethod: 'none',
+      logger: m => onLog && onLog(m)
+    });
+    await w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' });
+    worker = w; return w;
+  })();
+  workerP.catch(() => { workerP = null; worker = null; });
+  return workerP;
 }
+function warmUp() {
+  onLog = m => { if (m.progress != null && !worker) $('warm').textContent = 'Getting the reader ready in the background… ' + Math.round(m.progress * 100) + '%'; };
+  getWorker().then(() => { $('warm').textContent = 'Reader is ready ✓'; })
+    .catch(e => { console.error(e); $('warm').textContent = 'The reader will load when it’s needed.'; })
+    .finally(() => { if (!reading) onLog = null; });
+}
+setTimeout(warmUp, 250);
 
-$('read').addEventListener('click', async () => {
-  if (!img) return; $('read').disabled = true;
+// One OCR pass: shows progress and a live time estimate, and returns the words with their positions on the photo.
+async function runOcr(what) {
+  reading = true; $('retry').hidden = true;
+  if (!document.body.classList.contains('all')) go(2);
+  const t0 = Date.now(), total = etaSec(); let recStart = null, p = 0;
+  $('readBubble').textContent = what || 'Reading every word… Hang on!';
+  status(worker ? 'Starting…' : 'Waking up the reader…', 3);
+  const tick = () => {
+    const now = Date.now(); let left;
+    if (recStart && p >= .08) left = ((now - recStart) / 1000) * (1 - p) / p;
+    else left = Math.max(3, total - (now - t0) / 1000);
+    $('eta2').textContent = 'About ' + Math.max(1, Math.ceil(left)) + ' seconds left';
+  };
+  const timer = setInterval(tick, 500); tick();
+  onLog = m => {
+    if (m.status === 'recognizing text') { if (!recStart) recStart = Date.now(); p = m.progress; status('Reading the label…', 20 + p * 80); }
+    else if (m.progress != null && !worker) status('Waking up the reader… ' + Math.round(m.progress * 100) + '%', 3 + m.progress * 15);
+  };
   try {
-    const w = await getWorker(); const { data } = await w.recognize(prepare());
-    lastText = data.text.trim(); $('txt').value = lastText; status('Done. Read with ' + Math.round(data.confidence) + '% confidence.');
-    check(lastText);
-  } catch (e) { console.error(e); status('The text reader failed to load or run: ' + (e.message || e)); worker = null; }
-  $('read').disabled = false;
+    const w = await getWorker(); $('warm').textContent = 'Reader is ready ✓';
+    const g0 = geom(), c = prepare(); if (!recStart) status('Reading the label…', 20);
+    const t1 = Date.now();
+    const { data } = await w.recognize(c, {}, { blocks: true, text: true });
+    const mp = c.width * c.height / 1e6, secs = (Date.now() - t1) / 1000;
+    if (mp > 0.2 && secs > 0.5) store.set('gf-rate', String(Math.max(1, Math.min(40, secs / mp)).toFixed(2)));
+    const words = []; let li = 0;
+    for (const b of data.blocks || []) for (const pg of b.paragraphs || []) for (const l of pg.lines || []) { li++; for (const wd of l.words || []) {
+      if (!wd.text || !wd.text.trim()) continue; const q = wd.bbox;   // map from the prepared (cropped, scaled) image back to the photo
+      words.push({ t: wd.text, c: wd.confidence, l: li, x0: (g0.sx + q.x0 / g0.s) / img.width, x1: (g0.sx + q.x1 / g0.s) / img.width, y0: (g0.sy + q.y0 / g0.s) / img.height, y1: (g0.sy + q.y1 / g0.s) / img.height });
+    } }
+    status('Done.'); return words;
+  } finally { clearInterval(timer); onLog = null; reading = false; }
+}
+function ocrFail(e) {
+  console.error(e); status('The text reader failed to load or run: ' + (e.message || e)); $('readBubble').textContent = 'Oh no, that didn’t work.';
+  $('eta2').textContent = ''; $('retry').hidden = false; worker = null; workerP = null;
+}
+const reliable = ws => ws.filter(w => w.c >= 70 && w.t.replace(/[^A-Za-z]/g, '').length >= 3).length;
+// first pass: the whole photo, so the next step can show every word and let the user mark the ingredients
+async function readNow() {
+  if (!img || reading) return; box = null; retryFn = readNow;
+  try {
+    allWords = await runOcr();
+    // Upside-down text reads as junk, and junk must never become "no gluten". If the read is poor, try the photo turned 180 degrees and keep whichever has more confidently read words.
+    if (reliable(allWords) < 6) {
+      const before = allWords, baseWas = rotBase;
+      rotBase += 180; await buildImg();
+      const flipped = await runOcr('Trying the photo upside down…');
+      if (reliable(flipped) >= 6 && reliable(flipped) > 1.5 * reliable(before)) { allWords = flipped; readAngle = curRot(); tiltDirty = false; syncTilt(); }
+      else { rotBase = baseWas; await buildImg(); allWords = before; }
+    }
+    if (!document.body.classList.contains('all')) go(3); else { enterMark(); $('stage2').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  } catch (e) { ocrFail(e); }
+}
+// words -> text, one line per line on the packet, keeping only what is inside the box
+function setWords(ws) {
+  lastWords = ws; const g = new Map(); ws.forEach(w => { if (!g.has(w.l)) g.set(w.l, []); g.get(w.l).push(w); });
+  lastText = [...g.values()].sort((a, b) => Math.min(...a.map(w => w.y0)) - Math.min(...b.map(w => w.y0))).map(l => l.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(' ')).join('\n');
+  $('txt').value = lastText;
+  const len = ws.reduce((s, w) => s + w.t.length, 0); lastConf = len ? Math.round(ws.reduce((s, w) => s + w.c * w.t.length, 0) / len) : 0;
+}
+function finishAnswer() { check(lastText); if (!document.body.classList.contains('all')) go(4); else $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+$('markNext').addEventListener('click', () => {
+  if (!box) return; lastBox = { ...box }; setWords(inBox(allWords, box));
+  passNote = '';
+  if (box.w > .97 && box.h > .97) { finishAnswer(); return; }   // whole photo: nothing more to do
+  reread();
 });
-$('recheck').addEventListener('click', () => { $('textCard').dataset.seen = ''; check($('txt').value); });
+// second pass: read just the boxed part again, enlarged, which is more accurate than the first whole-photo pass.
+// If it fails, the answer from the first pass is used.
+async function reread() {
+  if (!img || !lastBox || reading) return; box = { ...lastBox }; retryFn = reread;
+  passNote = '';
+  try {
+    const ws = await runOcr('Reading the ingredients closely…'), before = lastWords.length;
+    // the closer read is only used if it did not lose words; on glare or curved packs it sometimes finds only the big print
+    if (ws.length && ws.length >= before * .75) setWords(ws);
+    else passNote = 'The closer read found fewer words (' + ws.length + ' instead of ' + before + '), so I kept the first read.';
+  } catch (e) { console.error(e); worker = null; workerP = null; }
+  finishAnswer();
+}
+$('retry').addEventListener('click', () => retryFn && retryFn());
+$('recheck').addEventListener('click', () => check($('txt').value));
+$('chgSet').addEventListener('click', () => { go(1); $('settingsCard').open = true; $('settingsCard').scrollIntoView({ block: 'center' }); });
+$('backAns').addEventListener('click', () => go(4));
+$('again').addEventListener('click', () => {
+  orig = null; origSmall = null; tiltDirty = false; allWords = []; lastWords = []; lastBox = null; $('seeCard').hidden = true; lastConf = null; img = null; box = null; drawSel();
+  $('result').hidden = true; document.body.classList.remove('has-result'); $('backAns').hidden = true; note(''); status(''); $('eta2').textContent = ''; go(1);
+});
 for (const id of ['au', 'cc']) {
-  try { const v = localStorage.getItem('gf-' + id); if (v !== null) $(id).checked = v === '1'; } catch (e) {}
-  $(id).addEventListener('change', () => { try { localStorage.setItem('gf-' + id, $(id).checked ? '1' : '0'); } catch (e) {} if (!$('result').hidden) check($('txt').value); });
+  const v = store.get('gf-' + id); if (v !== null) $(id).checked = v === '1';
+  $(id).addEventListener('change', () => { store.set('gf-' + id, $(id).checked ? '1' : '0'); if (!$('result').hidden) check($('txt').value); });
 }
 
 const HEAD = {
@@ -228,18 +703,152 @@ const HEAD = {
   no: ['No', 'Nope, there’s gluten in it', 'A gluten ingredient is on the list.'],
   unknown: ['?', 'Couldn’t read enough', 'Try a closer, flatter photo, or box just the ingredients.']
 };
+// Kip's reactions: dancing with a party hat, crying, worried, confused. Drawn as SVG so they stay sharp and tiny.
+const KC = { fur: '#a9b2bd', ear: '#8c95a1', pink: '#f2b5c0', muz: '#dfe3e8', ink: '#2b2b2b' };
+function kipSVG(mood) {
+  const arms = (l, r) => `<ellipse class="k-armL" cx="44" cy="134" rx="8" ry="20" fill="${KC.fur}" transform="rotate(${l} 44 114)"/><ellipse class="k-armR" cx="96" cy="134" rx="8" ry="20" fill="${KC.fur}" transform="rotate(${r} 96 114)"/>`;
+  const body = '<ellipse cx="70" cy="132" rx="32" ry="20" fill="' + KC.fur + '"/><ellipse cx="70" cy="137" rx="20" ry="12" fill="' + KC.muz + '"/>';
+  const ears = (a) => `<g transform="rotate(${-a} 46 66)"><circle cx="32" cy="50" r="21" fill="${KC.ear}"/><circle cx="32" cy="50" r="12" fill="${KC.pink}"/></g><g transform="rotate(${a} 94 66)"><circle cx="108" cy="50" r="21" fill="${KC.ear}"/><circle cx="108" cy="50" r="12" fill="${KC.pink}"/></g>`;
+  const head = `<ellipse cx="70" cy="76" rx="44" ry="40" fill="${KC.fur}"/><ellipse cx="70" cy="88" rx="30" ry="22" fill="${KC.muz}"/><ellipse cx="70" cy="85" rx="11" ry="13" fill="${KC.ink}"/><ellipse cx="67" cy="79" rx="3" ry="2" fill="#6b6b6b"/><circle cx="42" cy="90" r="6" fill="${KC.pink}" opacity=".75"/><circle cx="98" cy="90" r="6" fill="${KC.pink}" opacity=".75"/>`;
+  const stroke = `fill="none" stroke="${KC.ink}" stroke-width="4" stroke-linecap="round"`;
+  const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#1d1d1b"/><circle cx="${x + 2}" cy="${y - 2}" r="2" fill="#fff"/>`;
+  let inner;
+  if (mood === 'yes') inner = `<g class="k-dance">${body}${arms(140, -140)}${ears(0)}${head}
+    <path d="M38 70 q7 -9 14 0 M88 70 q7 -9 14 0" ${stroke}/><path d="M56 101 Q70 124 84 101 Z" fill="#7a2e3a"/><ellipse cx="70" cy="112" rx="8" ry="5" fill="#f2828f"/>
+    <g transform="rotate(-10 70 40)"><polygon points="55,42 85,42 70,8" fill="#f6c626" stroke="#211a00" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 31 H80" stroke="#ff6b5e" stroke-width="3.5"/><circle cx="70" cy="8" r="5.5" fill="#ff6b5e"/></g></g>
+    <text class="k-note" x="6" y="44" font-size="22" font-weight="800" fill="#f6c626" stroke="#211a00" stroke-width=".8">♪</text><text class="k-note" style="animation-delay:.9s" x="112" y="38" font-size="22" font-weight="800" fill="#4cc27e" stroke="#211a00" stroke-width=".8">♫</text>`;
+  else if (mood === 'no') inner = `<g class="k-sad">${body}${arms(8, -8)}${ears(30)}${head}
+    ${eye(50, 72)}${eye(90, 72)}<path d="M38 66 L58 56 M102 66 L82 56" ${stroke} stroke-width="3.5"/><path d="M54 112 Q70 98 86 112" ${stroke}/>
+    <path class="k-tear" d="M48 80 q-5 9 0 13 q5 -4 0 -13z" fill="#6ec1ff"/><path class="k-tear" style="animation-delay:.7s" d="M92 80 q-5 9 0 13 q5 -4 0 -13z" fill="#6ec1ff"/></g>
+    <g><circle cx="100" cy="18" r="10" fill="#8c95a1"/><circle cx="114" cy="14" r="13" fill="#8c95a1"/><circle cx="127" cy="20" r="9" fill="#8c95a1"/><rect x="100" y="18" width="27" height="11" fill="#8c95a1"/>
+    <path class="k-rain" d="M106 34 v7" stroke="#6ec1ff" stroke-width="3" stroke-linecap="round"/><path class="k-rain" style="animation-delay:.3s" d="M115 34 v7" stroke="#6ec1ff" stroke-width="3" stroke-linecap="round"/><path class="k-rain" style="animation-delay:.6s" d="M124 34 v7" stroke="#6ec1ff" stroke-width="3" stroke-linecap="round"/></g>`;
+  else if (mood === 'check') inner = `<g class="k-tilt">${body}${arms(8, -8)}${ears(0)}${head}
+    ${eye(50, 72)}${eye(90, 72)}<path d="M38 66 L58 60 M82 56 L102 62" ${stroke} stroke-width="3.5"/><path d="M54 108 q8 -7 16 0 t16 0" ${stroke}/>
+    <path class="k-tear" d="M114 56 q-6 10 0 14 q6 -4 0 -14z" fill="#6ec1ff"/></g>
+    <text class="k-q" x="102" y="30" font-size="28" font-weight="800" fill="#f6c626" stroke="#211a00" stroke-width=".9">?</text>`;
+  else inner = `<g class="k-tilt">${body}${arms(8, -8)}${ears(0)}${head}
+    <circle cx="50" cy="70" r="9" fill="#fff" stroke="${KC.ink}" stroke-width="2"/><circle cx="90" cy="70" r="9" fill="#fff" stroke="${KC.ink}" stroke-width="2"/><circle cx="53" cy="67" r="4" fill="#1d1d1b"/><circle cx="93" cy="67" r="4" fill="#1d1d1b"/><ellipse cx="70" cy="110" rx="5" ry="6" fill="#7a2e3a"/></g>
+    <text class="k-q" x="10" y="34" font-size="24" font-weight="800" fill="#f6c626" stroke="#211a00" stroke-width=".9">?</text><text class="k-q" style="animation-direction:alternate-reverse" x="108" y="26" font-size="30" font-weight="800" fill="#f6c626" stroke="#211a00" stroke-width=".9">?</text>`;
+  return `<svg class="kipart" viewBox="0 0 140 150">${inner}</svg>`;
+}
+// The stamp: a scalloped badge with rings, sparkles and a ribbon.
+function stampSVG(v, word, label) {
+  const col = { yes: '#1d7f46', check: '#9a5a00', no: '#c62d22', unknown: '#6c695f' }[v];
+  let pts = ''; for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24 - Math.PI / 2, r = i % 2 ? 44 : 50; pts += (50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1) + ' '; }
+  const star = (x, y, s, f) => `<path d="M${x} ${y - s} L${x + s * .3} ${y - s * .3} L${x + s} ${y} L${x + s * .3} ${y + s * .3} L${x} ${y + s} L${x - s * .3} ${y + s * .3} L${x - s} ${y} L${x - s * .3} ${y - s * .3}Z" fill="${f}"/>`;
+  const ICO = { yes: '<path class="draw" d="M12 27 L22 37 L41 15"/>', check: '<path d="M26 9 V29 M26 40 V41"/>', no: '<path class="draw" d="M13 13 L39 39"/><path class="draw" d="M39 13 L13 39"/>', unknown: '<path d="M17 19 a9 9 0 1 1 13 8 q-4 2 -4 7 M26 42 V43"/>' };
+  const fs = { yes: 24, no: 26, check: 19, unknown: 24 }[v];
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(word)}, ${esc(label)}">
+    <polygon points="${pts}" fill="${col}" stroke="rgba(0,0,0,.28)" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="40.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="50" cy="50" r="36.5" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+    ${star(20, 30, 4.5, '#ffe27a')}${star(80, 30, 4.5, '#ffe27a')}${star(13, 52, 2.6, '#fff')}${star(87, 52, 2.6, '#fff')}${star(50, 9.5, 3, '#fff')}
+    <g class="ico" transform="translate(33.5 14) scale(.6)" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">${ICO[v]}</g>
+    <text x="50" y="${v === 'check' ? 58 : 60}" text-anchor="middle" font-family="Archivo, system-ui, sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${esc(word)}</text>
+    <g><path d="M14 66 H86 L81 73.5 L86 81 H14 L19 73.5Z" fill="#f6c626" stroke="#211a00" stroke-width="1.4" stroke-linejoin="round"/>
+    <text x="50" y="77" text-anchor="middle" font-family="Archivo, system-ui, sans-serif" font-weight="800" font-size="8" letter-spacing=".6" fill="#211a00">${esc(label.toUpperCase())}</text></g>
+  </svg>`;
+}
+const ICON = {
+  yes: '<svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><path class="draw" d="M12 27 L22 37 L41 15"/></svg>',
+  check: '<svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 9 V29 M26 40 V41"/></svg>',
+  no: '<svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><path class="draw" d="M13 13 L39 39"/><path class="draw" d="M39 13 L13 39"/></svg>',
+  unknown: '<svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><path d="M17 19 a9 9 0 1 1 13 8 q-4 2 -4 7 M26 42 V43"/></svg>'
+};
+const KIP_SAYS = { yes: 'Woohoo! Looks good!', check: 'Hmm, let’s be careful.', no: 'Oh no! There’s gluten.', unknown: 'I couldn’t read that. Try again?' };
+function confetti() {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const box = $('confetti'), cols = ['#f6c626', '#4cc27e', '#ff6b5e', '#5aa9ff', '#ff9ecb']; box.innerHTML = '';
+  for (let i = 0; i < 46; i++) {
+    const e = document.createElement('i');
+    e.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--x:${(Math.random() - .5) * 160}px;--r:${Math.random() * 900 - 450}deg;--d:${1.6 + Math.random() * 1.4}s;animation-delay:${Math.random() * .5}s`;
+    // reduced motion: no falling, the pieces just fade in and out where they are
+    if (calm) { e.style.top = (8 + Math.random() * 55) + '%'; e.style.animation = 'twinkle 2.6s ease-in-out both'; e.style.animationDelay = Math.random() * .4 + 's'; e.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)'; }
+    box.appendChild(e);
+  }
+  setTimeout(() => box.innerHTML = '', 3800);
+}
+// Ingredient-by-ingredient view, built from the section the rules engine used, so it can be compared with the packet.
+const LV = { no: 3, check: 2, ok: 1 };
+function splitTop(s) {
+  const out = []; let d = 0, cur = '';
+  for (const c of s) {
+    if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d = Math.max(0, d - 1);
+    if ((c === ',' || c === ';') && d === 0) { out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur); return out;
+}
+function renderIngredients(r) {
+  let s = (r.section || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^\S{0,3}ingr\S{0,8}\s*[:;.\-]?\s*/i, '');
+  let warn = ''; const m = s.search(/\b(may contain|may be present|traces? of|allergen)/i);
+  if (m >= 0) { warn = s.slice(m).replace(/\.\s*$/, ''); s = s.slice(0, m); }
+  let parts = splitTop(s);
+  // OCR often reads commas as full stops and drops closing brackets; if that left one lump, split on those too
+  if (parts.length <= 2) parts = s.split(/\s*[,;]\s*|\.\s+/);
+  const items = parts.map(x => x.replace(/[\s.]+$/, '').trim()).filter(x => x.length > 1).slice(0, 80);
+  const used = new Set();
+  const rows = items.map(it => {
+    const low = it.toLowerCase(); let best = null;
+    r.hits.forEach((h, i) => { if (low.includes((h.seen || h.term).toLowerCase()) || low.includes(h.term.toLowerCase())) { used.add(i); if (!best || LV[h.level] > LV[best.level]) best = h; } });
+    const cls = best ? best.level : 'ok';
+    const why = best ? (best.level === 'no' ? 'Contains gluten. ' : best.level === 'check' ? 'Check the source. ' : 'OK. ') + best.why : 'No gluten found.';
+    return `<li class="${cls}"><div><b>${esc(it)}</b><br><em>${esc(why)}</em></div></li>`;
+  });
+  const extra = r.hits.filter((h, i) => !used.has(i));
+  if (extra.length) rows.push(...extra.map(h => `<li class="${h.level}"><div><b>${esc(h.term)}</b> <em>(found elsewhere in the text)</em><br><em>${esc(h.why)}</em></div></li>`));
+  const nNo = r.hits.filter(h => h.level === 'no').length, nCk = r.hits.filter(h => h.level === 'check').length;
+  $('ingSum').textContent = items.length ? `Ingredients I read (${items.length})` : 'Ingredients I read';
+  $('ingList').innerHTML = rows.join('') || '<li class="check"><div><b>I couldn’t find a list</b><br><em>Try a closer, flatter photo, or type the ingredients below.</em></div></li>';
+  $('ingWarn').textContent = (warn ? 'Warning on the pack: “' + warn + '”. ' : '') + (r.ingredientsFound ? '' : 'The word “Ingredients” wasn’t found, so this is everything I read. ') + (items.length ? `${nNo} with gluten, ${nCk} to check.` : '');
+}
+function drawOverlay() {
+  const card = $('seeCard'); card.hidden = !lastWords.length || lastConf === null; if (card.hidden) return;
+  const o = $('cvOv'), x = o.getContext('2d'); o.width = cv.width; o.height = cv.height; x.drawImage(cv, 0, 0);
+  const W = o.width, H = o.height, show = $('showW').checked, lw = Math.max(2, W / 350);
+  if (lastBox) { x.setLineDash([lw * 3, lw * 2]); x.strokeStyle = '#f6c626'; x.lineWidth = lw; x.strokeRect(lastBox.x * W, lastBox.y * H, lastBox.w * W, lastBox.h * H); x.setLineDash([]); }
+  if (lastBox) { x.strokeStyle = 'rgba(200,200,200,.55)'; x.lineWidth = Math.max(1, lw / 2); for (const w of allWords) if (!inBox([w], lastBox).length) x.strokeRect(w.x0 * W, w.y0 * H, (w.x1 - w.x0) * W, (w.y1 - w.y0) * H); }
+  for (const w of lastWords) {
+    x.strokeStyle = WCOL(w.c); x.lineWidth = lw; x.strokeRect(w.x0 * W, w.y0 * H, (w.x1 - w.x0) * W, (w.y1 - w.y0) * H);
+  }
+  if (show) for (const w of lastWords) {
+    const fs = Math.max(11, Math.min(26, (w.y1 - w.y0) * H * .9)); x.font = '700 ' + fs + 'px Archivo, system-ui, sans-serif'; x.textBaseline = 'bottom';
+    const tw = x.measureText(w.t).width, px = w.x0 * W, py = Math.max(fs + 2, w.y0 * H);
+    x.fillStyle = 'rgba(0,0,0,.78)'; x.fillRect(px, py - fs - 2, tw + 6, fs + 4); x.fillStyle = '#fff'; x.fillText(w.t, px + 3, py);
+  }
+}
+$('showW').addEventListener('change', drawOverlay);
+$('zoomW').addEventListener('change', () => { $('cvOv').style.width = $('zoomW').checked ? '230%' : '100%'; });
+function showConf(r) {
+  const edited = lastConf !== null && $('txt').value.trim() !== lastText, c = lastConf;
+  let h = '';
+  if (c === null) h += '<span><b>Text typed by you</b>, so there is no photo reading score.</span>';
+  else {
+    const band = c >= 80 ? ['High', '#1d7f46'] : c >= 60 ? ['Good', '#1d7f46'] : c >= 40 ? ['Fair', '#9a5a00'] : ['Low', '#c62d22'];
+    h += `<span><b>Photo reading:</b> ${c}% ${band[0]}<span class="meter" role="img" aria-label="${c} percent"><i style="width:${c}%;background:${band[1]}"></i></span></span>`;
+    if (edited) h += '<span>(You edited the text, so this score is for the original photo.)</span>';
+  }
+  h += `<span><b>Ingredients list:</b> ${r.quality === 'good' ? 'found' : r.quality === 'partial' ? 'not clearly found' : 'too little text'}</span>`;
+  if (passNote) h += '<span><b>Note:</b> ' + passNote + '</span>';
+  h += '<span>Reader: Tesseract 7, English. The optional AI gives no score; treat it as a hint.</span>';
+  $('conf').innerHTML = h;
+}
 function check(text) {
-  const r = GlutenRules.analyse(text, { australian: $('au').checked, crossContactOk: $('cc').checked }); const [s, h, p] = HEAD[r.verdict];
+  const r = GlutenRules.analyse(text, { australian: $('au').checked, crossContactOk: $('cc').checked, readConfidence: (lastConf !== null && $('txt').value.trim() === lastText.trim()) ? lastConf : undefined }); const [s, h, p] = HEAD[r.verdict];
   let note = p;
   if (r.gfClaim && r.verdict !== 'no') note += ' The pack also mentions “gluten free”.';
-  if (!r.ingredientsFound && r.verdict !== 'unknown') note += ' The word “Ingredients” wasn’t found, so the whole text was checked; boxing the list gives a cleaner result.';
+  if (r.gated) note = 'I couldn’t find the word “Ingredients” and the reading was shaky, so I can’t say it’s gluten free. Try a closer, flatter photo, or box just the ingredients.';
+  if (!r.ingredientsFound && r.verdict !== 'unknown') note += lastBox ? ' The word “Ingredients” wasn’t in your box, so I checked everything inside it.' : ' The word “Ingredients” wasn’t found, so the whole text was checked.';
   const v = $('verdict'); v.className = 'verdict pop v-' + r.verdict;
-  v.innerHTML = `<div class="sticker">${esc(s)}<span>${r.verdict === 'yes' ? 'gluten free' : r.verdict === 'no' ? 'gluten' : r.verdict === 'check' ? 'maybe' : 'unclear'}</span></div><div><h3>${esc(h)}</h3><p>${esc(note)}</p></div>`;
+  const lab = r.verdict === 'yes' ? 'gluten free' : r.verdict === 'no' ? 'has gluten' : r.verdict === 'check' ? 'maybe' : 'unclear';
+  v.innerHTML = `<div class="sticker">${stampSVG(r.verdict, r.verdict === 'unknown' ? 'Hmm' : s, lab)}</div><div><h3>${esc(h)}</h3><p>${esc(note)}</p></div>`;
   void v.offsetWidth;
   $('hits').innerHTML = r.hits.map(x => `<li class="${x.level}"><div><b>${esc(x.term)}</b>${x.fuzzy ? ` <em>(read as “${esc(x.seen)}”)</em>` : ''}<br><em>${esc(x.why)}</em></div></li>`).join('')
     || '<li class="ok"><div><b>Nothing flagged</b><br><em>Still glance at the allergen statement: OCR can miss a word.</em></div></li>';
-  $('result').hidden = false; $('textCard').hidden = false; $('aiCard').hidden = false;
-  if (!$('textCard').dataset.seen) { $('textCard').dataset.seen = 1; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  renderIngredients(r); showConf(r); drawOverlay();
+  $('ansBubble').textContent = KIP_SAYS[r.verdict]; $('ansKipArt').innerHTML = kipSVG(r.verdict); $('ansKip').className = 'helper ansKip ' + r.verdict;
+  if (r.verdict === 'yes') setTimeout(confetti, 200); else $('confetti').innerHTML = '';
+  $('result').hidden = false; $('textCard').hidden = false; $('aiCard').hidden = false; document.body.classList.add('has-result'); $('backAns').hidden = false;
+  $('usedSettings').textContent = 'Settings: ' + ($('au').checked ? 'sold in Australia' : 'not sold in Australia') + ' · ' + ($('cc').checked ? 'cross-contact is OK' : 'strict, avoid cross-contact');
 }
 
 // ---------- optional on-device LLM ----------
@@ -301,6 +910,10 @@ $('webllmBtn').addEventListener('click', async () => {
   }
   b.disabled = false;
 });
+
+// ---------- start ----------
+if (store.get('gf-all') === '1') setAll(true);
+else go(1);
 }
 </script>
 </body>

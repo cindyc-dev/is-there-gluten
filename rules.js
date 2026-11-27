@@ -100,27 +100,19 @@
       const stop = rest.slice(11).search(/nutrition|nutritional|servings per|store in|manufactured|best before|packed in|per 100|avg\.? ?qty/i);
       if (stop > 0) rest = rest.slice(0, stop + 11);
       const score = (rest.slice(0, 400).match(LISTY) || []).length;
-      if (!best || score > best.score) best = { rest, score };
+      if (!best || score > best.score) best = { rest, score, before: words.slice(0, i).join(' ') };
     }
-    if (!best || best.score < 2) return { section: text, found: false };
+    if (!best || best.score < 2) return { section: text, found: false, before: '' };
     const allergen = (text.match(/(contains|allergen[a-z ]*)[:\s][^.]{0,120}/gi) || []).filter(s => !/contains\s+(at least|\d)/i.test(s));
-    return { section: best.rest + (allergen.length ? ' ' + allergen.join('. ') : ''), found: true };
+    return { section: best.rest + (allergen.length ? ' ' + allergen.join('. ') : ''), found: true, before: best.before };
   }
 
   function tokens(s) { return s.toLowerCase().replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(Boolean); }
 
-  const AU_NOTE = 'Australian labels must name wheat, barley, rye, oats or gluten in any ingredient. None is named, so this isn’t a gluten source.';
-  function analyse(rawText, opts) {
-    const australian = !opts || opts.australian !== false;
-    const crossOk = !!(opts && opts.crossContactOk);
-    const text = normalise(rawText);
-    const { section, found } = findIngredients(text);
-    // cross-contact statements are reported separately, not as ingredients
-    const low = section.replace(TRACE_RE, ' ').toLowerCase();
-    const toks = tokens(low);
+  // Match the terms against already-normalised text. Used for the ingredients section and for the text outside it.
+  function findHits(low, toks, australian) {
     const hits = [];
     const seen = new Set();
-
     for (const term of TERMS) {
       const tw = term.t.split(' ');
       const tol = term.t.length >= 9 ? 2 : term.t.length >= 6 ? 1 : 0;
@@ -151,6 +143,19 @@
         if (/\((soy|soya|maize|corn|pea)/.test(after)) { h.level = 'ok'; h.why = 'Source is named and it isn’t wheat.'; }
       }
     }
+    return hits;
+  }
+
+  const AU_NOTE = 'Australian labels must name wheat, barley, rye, oats or gluten in any ingredient. None is named, so this isn’t a gluten source.';
+  function analyse(rawText, opts) {
+    const australian = !opts || opts.australian !== false;
+    const crossOk = !!(opts && opts.crossContactOk);
+    const text = normalise(rawText);
+    const { section, found, before } = findIngredients(text);
+    // cross-contact statements are reported separately, not as ingredients
+    const low = section.replace(TRACE_RE, ' ').toLowerCase();
+    const toks = tokens(low);
+    const hits = findHits(low, toks, australian);
     // hide the generic "vegetable protein" if the hydrolysed form already matched
     const final = hits.filter(h => !(h.quiet && hits.some(o => o !== h && o.term.endsWith(h.term))))
       .filter(h => !(h.term === 'oat' && hits.some(o => o.term === 'oats' || o.term === 'oatmeal')))
@@ -160,6 +165,16 @@
       .filter(h => !(h.term === 'flour' && hits.some(o => o.term === 'wheat')))
       .filter((h, i, a) => h.why === AU_NOTE || a.findIndex(o => o.why === h.why) === i)
       .filter((h, i, a) => !/^hydroly[sz]ed vegetable protein$/.test(h.term) || a.findIndex(o => /^hydroly[sz]ed vegetable protein$/.test(o.term)) === i);
+
+    // Safety net: the OCR sometimes reads the ingredients before the word "Ingredients" (multi-column labels), so that text is outside the section.
+    // A definite gluten grain found there is never reported as "no gluten": it makes the answer at least "Check".
+    if (found && before) {
+      const bl = before.replace(TRACE_RE, ' ').toLowerCase();
+      for (const h of findHits(bl, tokens(bl), australian)) {
+        if (h.level !== 'no' || final.some(o => o.term === h.term)) continue;
+        final.push({ term: h.term, level: 'check', why: 'Found outside the ingredients list, so it may not be in this product (' + h.why.replace(/\.$/, '') + '). Check the packet.', seen: h.seen, fuzzy: h.fuzzy, outside: true });
+      }
+    }
 
     const traces = (text.match(TRACE_RE) || []).filter(s => /wheat|gluten|barley|rye|oat|cereal/i.test(s));
     for (const t of traces) final.push(crossOk
@@ -174,7 +189,13 @@
     else if (final.some(h => h.level === 'check')) verdict = 'check';
     const quality = toks.length < 3 ? 'poor' : found ? 'good' : 'partial';
     if (verdict === 'yes' && quality === 'poor') verdict = 'unknown';
-    return { verdict, hits: final, gfClaim, ingredientsFound: found, section, quality };
+    // Without an "Ingredients" heading, a "no gluten" answer needs a confident read of enough words. Otherwise it is "unclear", never "yes".
+    let gated = false;
+    if (verdict === 'yes' && !found && opts && typeof opts.readConfidence === 'number') {
+      const words = toks.filter(w => w.length >= 3).length;
+      if (opts.readConfidence < 60 || words < 8) { verdict = 'unknown'; gated = true; }
+    }
+    return { verdict, hits: final, gfClaim, ingredientsFound: found, section, quality, gated };
   }
 
   const api = { analyse, normalise, findIngredients, TERMS };
