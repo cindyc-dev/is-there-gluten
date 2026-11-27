@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is There Gluten?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain, a little cheeky — a helper you use in a supermarket aisle
+   IDEA: a supermarket shelf sticker / price ticket that slaps a verdict on the packet
+   PICTURE: the packet photo itself, with a crop box, and a big round verdict sticker
+   COLOUR and TYPE: white ground, label-yellow dominant band, ink black; verdict green / amber / red; Archivo 800 + Archivo
+   LAYOUT: one column tool: title, photo+crop, verdict sticker, findings, text, AI opinion; stacks naturally on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15140f);--ink:light-dark(#16150f,#f3f0e4);--mut:light-dark(#5d5a4c,#b4ae98);--line:light-dark(#e4e0cf,#34322a);
+--card:light-dark(#faf8ef,#1e1d17);--yel:#f6c626;--yelink:#211a00;--ok:light-dark(#1d7f46,#4cc27e);--chk:light-dark(#b56b00,#f0a63a);--no:light-dark(#c62d22,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--yel);color:var(--yelink);padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(18px,3vw,30px)}
+.top h1{margin:0;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:6px 0 0;font-size:clamp(17px,2.4vw,22px);font-weight:500}
+.top small{display:block;margin-top:10px;font-size:14px;opacity:.8}
+main{max-width:860px;margin:0 auto;padding:clamp(18px,3vw,36px) max(5vw,16px) 48px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:14px;padding:28px 16px;cursor:pointer}
+.drop.over{border-color:var(--ink)}
+.drop b{font-size:19px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.stage{position:relative;margin-top:14px;touch-action:none;user-select:none;display:none;border-radius:12px;overflow:hidden;background:#000}
+.stage.on{display:block}
+.stage canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.sel{position:absolute;border:3px solid var(--yel);box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:6px;pointer-events:none;display:none}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.sticker{width:clamp(110px,24vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;color:#fff;font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1;transform:rotate(-8deg);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.sticker span{display:block;font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.02em}
+.v-yes .sticker{background:var(--ok)}.v-check .sticker{background:var(--chk)}.v-no .sticker{background:var(--no)}.v-unknown .sticker{background:#77746a}
+.verdict h3{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1;font-weight:800;text-wrap:balance}
+.verdict p{margin:6px 0 0;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.pop .sticker{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:rotate(-30deg) scale(.3);opacity:0}}}
+ul.hits{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.hits li{display:grid;grid-template-columns:12px 1fr;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.hits li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--c)}
+.hits .no{--c:var(--no)}.hits .check{--c:var(--chk)}.hits .ok{--c:var(--ok)}
+.hits b{text-transform:capitalize}.hits em{color:var(--mut);font-style:normal;font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--yel);color:var(--yelink);margin-left:6px}
+textarea{width:100%;min-height:130px;font:15px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.ai{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.opt h4{margin:0;font-size:17px}.opt p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.out{white-space:pre-wrap;font-size:15px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:none}
+.out.on{display:block}
+.samples{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.samples button{background:transparent;color:var(--ink);border-width:1px;font-weight:500;font-size:15px}
+footer{color:var(--mut);font-size:14px;max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+@media(max-width:600px){.verdict{grid-template-columns:1fr;justify-items:start}.opt{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.au{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin-top:16px;cursor:pointer}
+.au input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Is There Gluten?</h1>
+  <p>…or can your gluten-free friend eat it?</p>
+  <small>Snap the ingredients list. Everything runs on this phone; no photo leaves it.</small>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="h-photo">
+    <h2 id="h-photo">1. Photo of the ingredients</h2>
+    <label class="drop" id="drop" tabindex="0">
+      <b>Take a photo or choose one</b>
+      <span class="hint">Get close, flat and without glare. You can drag a box over just the ingredients.</span>
+      <input id="file" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <div class="samples"><span class="hint" style="margin:0;align-self:center">Try a sample:</span>
+      <button type="button" data-s="samples/jerk.jpg">Caribbean Jerk</button>
+      <button type="button" data-s="samples/vietnamese.jpg">Vietnamese Style</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="sel" id="sel"></div></div>
+    <p class="hint" id="cropHint" hidden>Drag on the photo to box the ingredients (optional, but more accurate).</p>
+    <label class="au"><input type="checkbox" id="au" checked> <span><b>Sold in Australia</b><br><span class="hint" style="margin:0">Australian labels must name wheat, barley, rye, oats and gluten, so unnamed sources (hydrolysed protein, soy sauce, flour…) are treated as gluten free. Untick for imported packs labelled for another country.</span></span></label>
+    <label class="au"><input type="checkbox" id="cc" checked> <span><b>Cross-contact is OK</b><br><span class="hint" style="margin:0">Ignore “may contain traces of wheat / gluten” warnings, since they aren’t ingredients. Untick for strict avoidance.</span></span></label>
+    <div class="row" style="margin-top:14px">
+      <button id="read" disabled>Read &amp; check</button>
+      <button id="clearSel" class="ghost" hidden>Use whole photo</button>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+    <p class="hint" id="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <ul class="hits" id="hits"></ul>
+  </section>
+
+  <section class="card" id="textCard">
+    <h2>2. Ingredients text</h2>
+    <p class="hint" style="margin-top:0">What the phone read appears here. OCR makes typos, so fix anything that looks wrong, or just type or paste an ingredients list, then check.</p>
+    <textarea id="txt" spellcheck="false" placeholder="e.g. Ingredients: rice flour, sugar, salt…"></textarea>
+    <div class="row" style="margin-top:10px"><button id="recheck">Check text</button></div>
+  </section>
+
+  <section class="card ai" id="aiCard" hidden>
+    <h2>3. Second opinion from an on-device AI <span class="tag">optional</span></h2>
+    <p class="hint" style="margin:0">A small language model reads the text, fixes OCR typos and gives its own view. The rules above stay the main answer; small models can be confidently wrong.</p>
+    <div class="opt"><div><h4>Browser’s built-in AI</h4><p id="nanoInfo">Chrome’s Gemini Nano. No download from this page.</p></div><button class="ghost" id="nanoBtn">Ask</button></div>
+    <div class="opt"><div><h4>WebLLM · Qwen2.5 1.5B</h4><p id="webllmInfo">About 1 GB download once, then cached. Needs WebGPU (recent Chrome, Edge or Safari).</p></div><button class="ghost" id="webllmBtn">Load &amp; ask</button></div>
+    <div class="bar" id="aiBar"><i></i></div>
+    <div class="out" id="aiOut"></div>
+    <div class="row"><button id="useAi" class="ghost" hidden>Re-check using AI’s cleaned list</button></div>
+  </section>
+</main>
+
+<footer>
+  <details>
+    <summary>How it decides</summary>
+    <p>Text is read on your device with Tesseract OCR. The checker then finds the ingredients section and looks for gluten grains and wheat-derived ingredients, allowing for OCR typos. It follows Australian (FSANZ) labelling, where wheat, barley, rye, oats and gluten must be declared. Red means a gluten ingredient was found. Amber means it depends on the source or there is a “may contain” warning. Green means nothing was found in the text it could read.</p>
+    <p>This is a helper, not a guarantee. Always check the allergen statement and look for a “gluten free” claim or the Coeliac Australia logo. If in doubt, don’t eat it.</p>
+  </details>
+</footer>
+
+<script src="tesseract.min.js"></script>
+<script src="rules.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const abs = p => new URL(p, location.href).href;
+const cv = $('cv'), ctx = cv.getContext('2d'), sel = $('sel');
+let img = null, box = null, worker = null, lastText = '', aiClean = '';
+
+function status(msg, pct) {
+  $('status').textContent = msg || '';
+  const b = $('bar'); b.style.display = pct == null ? 'none' : 'block'; b.firstElementChild.style.width = (pct || 0) + '%';
+}
+
+async function loadBlob(blob) {
+  try {
+    img = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  } catch (e) { status('Couldn’t open that image. Try a JPG or PNG.'); return; }
+  const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+  cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  $('stage').classList.add('on'); $('cropHint').hidden = false; $('read').disabled = false;
+  box = null; drawSel(); status('');
+}
+$('file').addEventListener('change', e => e.target.files[0] && loadBlob(e.target.files[0]));
+const drop = $('drop');
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+['dragover','dragenter'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadBlob(f); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadBlob(f); });
+document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', async () => {
+  status('Loading sample…'); const r = await fetch(b.dataset.s); loadBlob(await r.blob());
+}));
+
+// crop box: drag on the canvas
+let start = null;
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
+cv.addEventListener('pointerdown', e => { start = pt(e); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!start) return; const p = pt(e);
+  box = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) }; drawSel(); });
+cv.addEventListener('pointerup', () => { start = null; if (box && (box.w < .04 || box.h < .02)) box = null; drawSel(); });
+function drawSel() {
+  $('clearSel').hidden = !box;
+  if (!box) { sel.style.display = 'none'; return; }
+  Object.assign(sel.style, { display: 'block', left: box.x * 100 + '%', top: box.y * 100 + '%', width: box.w * 100 + '%', height: box.h * 100 + '%' });
+}
+$('clearSel').addEventListener('click', () => { box = null; drawSel(); });
+
+// prepare: crop, scale text to a good size, greyscale + stretch contrast
+function prepare() {
+  const sx = box ? box.x * img.width : 0, sy = box ? box.y * img.height : 0;
+  const sw = box ? box.w * img.width : img.width, sh = box ? box.h * img.height : img.height;
+  const target = box ? 2000 : 1800, s = Math.min(3, target / sw);
+  const c = document.createElement('canvas'); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let lo = 255, hi = 0; const g = new Uint8ClampedArray(p.length / 4);
+  for (let i = 0, j = 0; i < p.length; i += 4, j++) { const v = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; g[j] = v; }
+  const hist = new Array(256).fill(0); g.forEach(v => hist[v]++); let acc = 0; const n = g.length;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * .01 && lo === 255) lo = v; if (acc > n * .99) { hi = v; break; } }
+  const k = 255 / Math.max(1, hi - lo);
+  for (let i = 0, j = 0; i < p.length; i += 4, j++) { const v = Math.max(0, Math.min(255, (g[j] - lo) * k)); p[i] = p[i + 1] = p[i + 2] = v; }
+  x.putImageData(d, 0, 0); return c;
+}
+
+async function getWorker() {
+  if (worker) return worker;
+  status('Loading the text reader (about 7 MB, first time only)…', 5);
+  worker = await Tesseract.createWorker('eng', 1, {
+    workerPath: abs('worker.min.js'), corePath: abs('core7'), langPath: abs('lang'), cacheMethod: 'none',
+    logger: m => { if (m.status === 'recognizing text') status('Reading the label…', 20 + m.progress * 80); else if (m.progress != null) status('Loading the text reader… ' + m.status, 5 + m.progress * 15); }
+  });
+  await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' });
+  return worker;
+}
+
+$('read').addEventListener('click', async () => {
+  if (!img) return; $('read').disabled = true;
+  try {
+    const w = await getWorker(); const { data } = await w.recognize(prepare());
+    lastText = data.text.trim(); $('txt').value = lastText; status('Done. Read with ' + Math.round(data.confidence) + '% confidence.');
+    check(lastText);
+  } catch (e) { console.error(e); status('The text reader failed to load or run: ' + (e.message || e)); worker = null; }
+  $('read').disabled = false;
+});
+$('recheck').addEventListener('click', () => { $('textCard').dataset.seen = ''; check($('txt').value); });
+for (const id of ['au', 'cc']) {
+  try { const v = localStorage.getItem('gf-' + id); if (v !== null) $(id).checked = v === '1'; } catch (e) {}
+  $(id).addEventListener('change', () => { try { localStorage.setItem('gf-' + id, $(id).checked ? '1' : '0'); } catch (e) {} if (!$('result').hidden) check($('txt').value); });
+}
+
+const HEAD = {
+  yes: ['Yes', 'Your gluten-free friend can probably eat it', 'No gluten ingredients found in the text that was read.'],
+  check: ['Check', 'Check before your friend eats it', 'Nothing obviously gluten, but something depends on where it comes from, or there’s a “may contain” warning.'],
+  no: ['No', 'Nope, there’s gluten in it', 'A gluten ingredient is on the list.'],
+  unknown: ['?', 'Couldn’t read enough', 'Try a closer, flatter photo, or box just the ingredients.']
+};
+function check(text) {
+  const r = GlutenRules.analyse(text, { australian: $('au').checked, crossContactOk: $('cc').checked }); const [s, h, p] = HEAD[r.verdict];
+  let note = p;
+  if (r.gfClaim && r.verdict !== 'no') note += ' The pack also mentions “gluten free”.';
+  if (!r.ingredientsFound && r.verdict !== 'unknown') note += ' The word “Ingredients” wasn’t found, so the whole text was checked; boxing the list gives a cleaner result.';
+  const v = $('verdict'); v.className = 'verdict pop v-' + r.verdict;
+  v.innerHTML = `<div class="sticker">${esc(s)}<span>${r.verdict === 'yes' ? 'gluten free' : r.verdict === 'no' ? 'gluten' : r.verdict === 'check' ? 'maybe' : 'unclear'}</span></div><div><h3>${esc(h)}</h3><p>${esc(note)}</p></div>`;
+  void v.offsetWidth;
+  $('hits').innerHTML = r.hits.map(x => `<li class="${x.level}"><div><b>${esc(x.term)}</b>${x.fuzzy ? ` <em>(read as “${esc(x.seen)}”)</em>` : ''}<br><em>${esc(x.why)}</em></div></li>`).join('')
+    || '<li class="ok"><div><b>Nothing flagged</b><br><em>Still glance at the allergen statement: OCR can miss a word.</em></div></li>';
+  $('result').hidden = false; $('textCard').hidden = false; $('aiCard').hidden = false;
+  if (!$('textCard').dataset.seen) { $('textCard').dataset.seen = 1; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+// ---------- optional on-device LLM ----------
+const SYS = 'You check food ingredient lists for gluten for a person with coeliac disease in Australia. The text came from OCR of a packet photo and may contain typos and unrelated text (instructions, nutrition panel). Ignore anything that is not the ingredients list or allergen statement. Treat wheat, barley, rye, oats, spelt, malt (not maltodextrin), semolina, couscous, triticale and anything made from them as gluten. Maltodextrin, dextrose and glucose syrup are gluten free. Hydrolysed vegetable protein, soy sauce, yeast extract and unnamed flour depend on their source. Reply with JSON only: {"ingredients": ["corrected ingredient names"], "gluten_sources": ["..."], "uncertain": ["..."], "verdict": "safe" | "check" | "unsafe", "reason": "one short sentence"}';
+const SCHEMA = { type: 'object', properties: { ingredients: { type: 'array', items: { type: 'string' } }, gluten_sources: { type: 'array', items: { type: 'string' } }, uncertain: { type: 'array', items: { type: 'string' } }, verdict: { type: 'string', enum: ['safe', 'check', 'unsafe'] }, reason: { type: 'string' } }, required: ['ingredients', 'gluten_sources', 'uncertain', 'verdict', 'reason'] };
+function userMsg() { return 'OCR text:\n"""\n' + $('txt').value.slice(0, 3000) + '\n"""'; }
+function aiBar(p) { const b = $('aiBar'); b.style.display = p == null ? 'none' : 'block'; b.firstElementChild.style.width = (p || 0) + '%'; }
+function show(raw, who) {
+  const out = $('aiOut'); out.classList.add('on');
+  let j = null; try { j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) {}
+  if (!j) { out.textContent = who + ' said:\n' + raw; return; }
+  const L = { safe: 'Looks safe', check: 'Check first', unsafe: 'Contains gluten' };
+  out.textContent = `${who}: ${L[j.verdict] || j.verdict}\n${j.reason || ''}\n\nGluten sources: ${(j.gluten_sources || []).join(', ') || 'none'}\nUncertain: ${(j.uncertain || []).join(', ') || 'none'}\n\nCleaned list: ${(j.ingredients || []).join(', ')}`;
+  aiClean = (j.ingredients || []).length ? 'Ingredients: ' + j.ingredients.join(', ') + '.' : '';
+  $('useAi').hidden = !aiClean;
+}
+$('useAi').addEventListener('click', () => { $('txt').value = aiClean; check(aiClean); });
+
+// Chrome built-in Prompt API (Gemini Nano)
+const LM = self.LanguageModel;
+if (!LM) { $('nanoInfo').textContent = 'Not available in this browser. Needs a recent desktop Chrome with on-device AI turned on.'; $('nanoBtn').disabled = true; }
+let nano = null;
+$('nanoBtn').addEventListener('click', async () => {
+  const b = $('nanoBtn'); b.disabled = true;
+  try {
+    const opts = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
+    const a = await LM.availability(opts);
+    if (a === 'unavailable') throw new Error('this device can’t run it');
+    if (!nano) {
+      $('nanoInfo').textContent = a === 'available' ? 'Starting…' : 'Downloading the model in Chrome (one-time)…';
+      nano = await LM.create({ ...opts, initialPrompts: [{ role: 'system', content: SYS }], monitor(m) { m.addEventListener('downloadprogress', e => aiBar(e.loaded * 100)); } });
+    }
+    aiBar(null); $('nanoInfo').textContent = 'Thinking…';
+    const raw = await nano.prompt(userMsg(), { responseConstraint: SCHEMA });
+    show(raw, 'Built-in AI'); $('nanoInfo').textContent = 'Done. Ask again after editing the text.';
+  } catch (e) {
+    aiBar(null); $('nanoInfo').textContent = 'Couldn’t use it here: ' + (e.message || e) + '. Pages embedded in another site often aren’t allowed to; it works when this page is opened on its own.';
+  }
+  b.disabled = false;
+});
+
+// WebLLM (WebGPU)
+let engine = null;
+if (!navigator.gpu) { $('webllmInfo').textContent = 'This browser has no WebGPU, so it can’t run WebLLM.'; $('webllmBtn').disabled = true; }
+$('webllmBtn').addEventListener('click', async () => {
+  const b = $('webllmBtn'); b.disabled = true;
+  try {
+    if (!engine) {
+      $('webllmInfo').textContent = 'Loading WebLLM…';
+      const webllm = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.87/+esm');
+      engine = await webllm.CreateMLCEngine('Qwen2.5-1.5B-Instruct-q4f16_1-MLC', { initProgressCallback: p => { aiBar(p.progress * 100); $('webllmInfo').textContent = p.text; } });
+    }
+    aiBar(null); $('webllmInfo').textContent = 'Thinking…';
+    const r = await engine.chat.completions.create({ messages: [{ role: 'system', content: SYS }, { role: 'user', content: userMsg() }], temperature: 0, max_tokens: 500, response_format: { type: 'json_object' } });
+    show(r.choices[0].message.content, 'Qwen2.5 1.5B'); $('webllmInfo').textContent = 'Done. The model stays loaded while this page is open.';
+  } catch (e) {
+    engine = null; aiBar(null);
+    $('webllmInfo').textContent = 'Couldn’t load the model: ' + (e.message || e) + '. Check you’re online and have about 1.5 GB free.';
+  }
+  b.disabled = false;
+});
+}
+</script>
+</body>
+</html>
